@@ -1,0 +1,541 @@
+/*
+  home.js — everything that moves on the homepage: the bead thread, the
+  "create something!" panel, embossing, and the community garden.
+
+  Things you might want to change are near the top of renderVals():
+    names        the 7 crafts hidden in the loose beads
+  and in state.garden: your own starter flowers.
+*/
+class Component extends DCLogic {
+  circlePath(x, y, r) { return 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0'; }
+  r1(v) { return Math.round(v * 10) / 10; }
+  buildPattern() {
+    let d = '';
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 6; col++) {
+        const cx = 70 + col * 270 - (row % 2 ? 135 : 0);
+        const cy = 110 + row * 250;
+        d += this.circlePath(cx, cy, 10);
+        for (let p = 0; p < 6; p++) {
+          const a = (p / 6) * Math.PI * 2;
+          d += this.circlePath(Math.round(cx + 36 * Math.cos(a)), Math.round(cy + 36 * Math.sin(a)), 24);
+        }
+      }
+    }
+    return d;
+  }
+  palette() {
+    return [['berry', '#C2266B'], ['coral', '#E8553D'], ['marigold', '#F2A71B'], ['rose', '#EC6A9C'], ['teal', '#0F9D8F'], ['peacock blue', '#1F6FB2'], ['violet', '#6D3FC0'], ['lavender', '#B8A1E3'], ['sky', '#7FC8E8'], ['blush', '#F6C1CF'], ['pearl', '#FBF7EA'], ['forest', '#2A3C24']];
+  }
+  multiColors() {
+    return ['#C2266B', '#E8553D', '#F2A71B', '#0F9D8F', '#1F6FB2', '#6D3FC0', '#EC6A9C', '#7FC8E8', '#B8A1E3', '#F6C1CF'];
+  }
+  colorName(hex) {
+    const hit = this.palette().find((c) => c[1] === hex);
+    return hit ? hit[0] : 'custom';
+  }
+  cleanUrl(raw) {
+    const t = (raw || '').trim();
+    if (!t) return '';
+    const withProto = /^https?:\/\//i.test(t) ? t : 'https://' + t;
+    try {
+      const u = new URL(withProto);
+      if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.hostname.indexOf('.') < 1) return null;
+      return u.href;
+    } catch (e) {
+      return null;
+    }
+  }
+  beadLoop(cx, cy, a, dist, L, W, m, r) {
+    let d = '';
+    const ex = cx + Math.cos(a) * dist, ey = cy + Math.sin(a) * dist;
+    for (let j = 0; j < m; j++) {
+      const t = (j / m) * Math.PI * 2;
+      const lx = (L / 2) * Math.cos(t), ly = (W / 2) * Math.sin(t);
+      d += this.circlePath(this.r1(ex + lx * Math.cos(a) - ly * Math.sin(a)), this.r1(ey + lx * Math.sin(a) + ly * Math.cos(a)), r);
+    }
+    return d;
+  }
+  stemBeads(cx, yTop, len) {
+    let d = '';
+    for (let y = yTop + 4; y <= yTop + len; y += 7) d += this.circlePath(this.r1(cx + Math.sin(y * 0.05) * 2), this.r1(y), 3);
+    const ly = yTop + len * 0.5;
+    d += this.beadLoop(cx, ly, -0.6, 18, 30, 12, 12, 2.6) + this.beadLoop(cx, ly + len * 0.22, Math.PI + 0.6, 18, 30, 12, 12, 2.6);
+    return d;
+  }
+  flowerPaths(f) {
+    const cx = 60, cy = 58, n = f.count;
+    let petalD = '', innerD = '';
+    for (let k = 0; k < n; k++) {
+      const a = -Math.PI / 2 + (k / n) * Math.PI * 2;
+      petalD += this.beadLoop(cx, cy, a, 30, 48, n > 6 ? 20 : 24, 16, 3.4);
+      if (f.innerOn) innerD += this.beadLoop(cx, cy, a, 26, 26, 10, 9, 2.8);
+    }
+    let centerD = this.circlePath(cx, cy, 7);
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
+      centerD += this.circlePath(this.r1(cx + 11 * Math.cos(a)), this.r1(cy + 11 * Math.sin(a)), 3.6);
+    }
+    const stem = f.stemOn !== false;
+    return { petalD, innerD, centerD, stemD: stem ? this.stemBeads(60, 96, 98) : '', fvb: stem ? '0 0 120 200' : '0 0 120 120' };
+  }
+  strandPaths(beads) {
+    const hexes = this.palette().map((c) => c[1]);
+    const sd = {};
+    hexes.forEach((h, i) => { sd['c' + i] = ''; });
+    let thread = '';
+    beads.forEach((st, i) => {
+      const idx = hexes.indexOf(st[3]);
+      if (idx >= 0) sd['c' + idx] += this.circlePath(st[0], st[1], st[2]);
+      const prev = beads[i - 1];
+      thread += (prev && prev[4] === st[4] ? 'L' : 'M') + st[0] + ' ' + st[1];
+    });
+    return { sd, thread };
+  }
+  strandGeom(beads, stemOn) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    beads.forEach((b) => {
+      x0 = Math.min(x0, b[0] - b[2] - 2); y0 = Math.min(y0, b[1] - b[2] - 2);
+      x1 = Math.max(x1, b[0] + b[2] + 2); y1 = Math.max(y1, b[1] + b[2] + 2);
+    });
+    let stemD = '';
+    if (stemOn) {
+      const cx = (x0 + x1) / 2;
+      const len = Math.max(70, (y1 - y0) * 0.9);
+      stemD = this.stemBeads(cx, y1 - 2, len);
+      x0 = Math.min(x0, cx - 36); x1 = Math.max(x1, cx + 36); y1 = y1 + len + 6;
+    }
+    const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+    return { stemD, vb: this.r1(x0) + ' ' + this.r1(y0) + ' ' + this.r1(w) + ' ' + this.r1(h), w, h };
+  }
+  marker(i) {
+    const shapes = [
+      ['circle', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z'],
+      ['heart', 'M12 21s-8.5-5.4-8.5-11.2A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 3.2C20.5 15.6 12 21 12 21Z'],
+      ['triangle', 'M12 3l10 18H2Z'],
+      ['star', 'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8Z'],
+      ['square', 'M4 4h16v16H4Z'],
+      ['flower', 'M7.5 7.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM7.5 16.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM12 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z'],
+      ['diamond', 'M12 2l10 10-10 10L2 12Z'],
+      ['hexagon', 'M7 3h10l5 9-5 9H7l-5-9Z']
+    ];
+    const fills = [['berry', '#C2266B'], ['peacock blue', '#1F6FB2'], ['coral', '#E8553D'], ['violet', '#6D3FC0'], ['teal', '#0F9D8F'], ['forest', '#2A3C24'], ['moss', '#698F3F']];
+    const sh = shapes[i % shapes.length], fl = fills[i % fills.length];
+    return { shapeD: sh[1], shapeFill: fl[1], markerName: fl[0] + ' ' + sh[0] };
+  }
+  describe(f) {
+    return 'a ' + f.count + '-petal beaded flower in ' + this.colorName(f.petal) + (f.innerOn ? ' with ' + this.colorName(f.inner) + ' inner loops' : '') + ' and a ' + this.colorName(f.center) + ' center' + (f.stemOn !== false ? ', on a beaded stem' : '');
+  }
+  // ---- shared garden: turn a saved row into a piece, checking every value ----
+  fromRow(row) {
+    if (!row || typeof row !== 'object') return null;
+    const hexes = this.palette().map((c) => c[1]);
+    const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
+    const p = row.piece || {};
+    const x = Number(row.x), y = Number(row.y);
+    if (!num(x, 0, 100) || !num(y, 0, 100)) return null;
+    const maker = String(row.maker || '').trim().slice(0, 40);
+    if (!maker) return null;
+    const site = row.site ? this.cleanUrl(String(row.site)) || '' : '';
+    const stemOn = p.stemOn === true;
+    const base = { x, y, maker, site, id: row.id };
+    if (row.kind === 'flower') {
+      if (![p.petal, p.inner, p.center].every((h) => hexes.includes(h))) return null;
+      if (!Number.isInteger(p.count) || p.count < 5 || p.count > 8) return null;
+      return { ...base, kind: 'flower', petal: p.petal, inner: p.inner, center: p.center, count: p.count, innerOn: p.innerOn === true, stemOn, w: stemOn ? 110 : 96 };
+    }
+    if (row.kind === 'strand') {
+      if (!Array.isArray(p.beads) || !p.beads.length || p.beads.length > this.maxBeads) return null;
+      const beads = [];
+      for (const b of p.beads) {
+        if (!Array.isArray(b) || !num(b[0], -5000, 5000) || !num(b[1], -5000, 5000) || ![4, 6, 8].includes(b[2]) || !hexes.includes(b[3]) || !num(b[4], 0, 1e9)) return null;
+        beads.push([b[0], b[1], b[2], b[3], b[4]]);
+      }
+      const g = this.strandGeom(beads, stemOn);
+      const k = Math.min(1.5, 150 / Math.max(g.w, g.h));
+      return { ...base, kind: 'strand', beads, stemOn, stemD: g.stemD, vb: g.vb, w: Math.max(24, Math.round(g.w * k)) };
+    }
+    return null;
+  }
+  toRow(item, id) {
+    const piece = item.kind === 'strand'
+      ? { beads: item.beads, stemOn: !!item.stemOn }
+      : { petal: item.petal, inner: item.inner, center: item.center, count: item.count, innerOn: !!item.innerOn, stemOn: !!item.stemOn };
+    return { id, kind: item.kind, piece, x: item.x, y: item.y, maker: item.maker, site: item.site || null };
+  }
+  newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
+  }
+  maxBeads = 600;
+  async didMount() {
+    const mine = gardenStore.loadMine();
+    let shared = [];
+    try {
+      shared = await gardenStore.loadShared();
+    } catch (e) {
+      console.warn('could not load the community garden', e);
+    }
+    const sharedIds = new Set(shared.map((r) => r.id));
+    gardenStore.forgetMine(sharedIds);
+    const rows = [...shared, ...mine.filter((r) => !sharedIds.has(r.id))];
+    const pieces = rows.map((r) => this.fromRow(r)).filter(Boolean);
+    this.setState({ garden: [...this.state.garden, ...pieces] });
+  }
+  state = {
+    plantedNote: '', saving: false,
+    picked: null, strung: [], stamps: [], ctrlOpen: false, embossOn: true, shape: 'Freestyle', size: 5,
+    mode: 'flower', part: 'petal', planted: false,
+    strands: [], beadColor: '#1F6FB2', beadSize: 6, stringMulti: false, stringNote: '', stemOn: false,
+    signing: false, pending: { x: 50, y: 80 }, makerName: '', makerSite: '', signError: '',
+    flower: { petal: '#EC6A9C', inner: '#F6C1CF', center: '#F2A71B', count: 6, innerOn: true },
+    garden: [
+      { kind: 'flower', petal: '#1F6FB2', inner: '#7FC8E8', center: '#FBF7EA', count: 5, innerOn: true, stemOn: true, x: 20, y: 92, w: 104, maker: 'salina', site: '' },
+      { kind: 'flower', petal: '#C2266B', inner: '#F6C1CF', center: '#F2A71B', count: 7, innerOn: true, stemOn: true, x: 52, y: 62, w: 124, maker: 'salina', site: '' },
+      { kind: 'flower', petal: '#F2A71B', inner: '#E8553D', center: '#6D3FC0', count: 6, innerOn: false, stemOn: true, x: 80, y: 90, w: 96, maker: 'salina', site: '' }
+    ]
+  };
+  pressing = false;
+  gDrag = false;
+  strokeId = 0;
+  beadCount = 0;
+  stampPath(st, prev) {
+    const x = st[0], y = st[1], r = st[2];
+    if (st[3] === 'Freestyle') {
+      const w = Math.max(2, Math.round(r * 0.6));
+      let line = this.circlePath(x, y, w);
+      if (prev && prev[3] === 'Freestyle' && prev[4] === st[4]) {
+        const dx = x - prev[0], dy = y - prev[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = Math.round((-dy / len) * w), ny = Math.round((dx / len) * w);
+        line += 'M' + (prev[0] + nx) + ' ' + (prev[1] + ny) + 'L' + (x + nx) + ' ' + (y + ny) + 'L' + (x - nx) + ' ' + (y - ny) + 'L' + (prev[0] - nx) + ' ' + (prev[1] - ny) + 'Z';
+      }
+      return line;
+    }
+    if (st[3] === 'Dots') return this.circlePath(x, y, r);
+    let d = this.circlePath(x, y, Math.round(r * 0.7));
+    for (let p = 0; p < 6; p++) {
+      const a = (p / 6) * Math.PI * 2;
+      d += this.circlePath(Math.round(x + r * 1.8 * Math.cos(a)), Math.round(y + r * 1.8 * Math.sin(a)), r);
+    }
+    return d;
+  }
+  addStamp(x, y) {
+    const { stamps, size, shape } = this.state;
+    const last = stamps[stamps.length - 1];
+    const gap = shape === 'Freestyle' ? 6 : shape === 'Dots' ? size * 3 : size * 6;
+    if (last && last[4] === this.strokeId && Math.hypot(last[0] - x, last[1] - y) < gap) return;
+    this.setState({ stamps: [...stamps, [x, y, size, shape, this.strokeId]].slice(-1200) });
+  }
+  nextColor() {
+    if (!this.state.stringMulti) return this.state.beadColor;
+    const list = this.multiColors();
+    this.beadCount += 1;
+    return list[this.beadCount % list.length];
+  }
+  addBead(x, y) {
+    const { strands, beadSize } = this.state;
+    const last = strands[strands.length - 1];
+    if (last && last[4] === this.strokeId && Math.hypot(last[0] - x, last[1] - y) < beadSize * 2 + 1) return;
+    this.setState({ strands: [...strands, [x, y, beadSize, this.nextColor(), this.strokeId]].slice(-1500), stringNote: '', planted: false });
+  }
+  addFromEvent(e) {
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const scale = rect.width / el.offsetWidth || 1;
+    const x = Math.round((e.clientX - rect.left) / scale), y = Math.round((e.clientY - rect.top) / scale);
+    if (this.tool === 'string') this.addBead(x, y); else this.addStamp(x, y);
+  }
+  setPendingFromEvent(e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.min(96, Math.max(4, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.min(98, Math.max(12, ((e.clientY - rect.top) / rect.height) * 100));
+    this.setState({ pending: { x: this.r1(x), y: this.r1(y) } });
+  }
+  currentPiece() {
+    const { mode, flower, strands, stemOn } = this.state;
+    if (mode === 'string') {
+      if (!strands.length) return null;
+      const g = this.strandGeom(strands, stemOn);
+      const k = Math.min(1.5, 150 / Math.max(g.w, g.h));
+      return { kind: 'strand', beads: strands, stemOn, stemD: g.stemD, vb: g.vb, w: Math.max(24, Math.round(g.w * k)) };
+    }
+    return { kind: 'flower', ...flower, stemOn, w: stemOn ? 110 : 96 };
+  }
+  renderVals() {
+    const names = ['Metal embossing', 'Embossed matchboxes', 'Beaded flowers', 'Beaded hair clips', 'Beaded bookmarks', 'Drawings', 'Craft sketches'];
+    const sizes = [34, 42, 30, 40, 46, 32, 38];
+    const colors = ['#C2266B', '#E8553D', '#F2A71B', '#EC6A9C', '#0F9D8F', '#1F6FB2', '#6D3FC0'];
+    const craftColors = ['#1F6FB2', '#E8553D', '#EC6A9C', '#6D3FC0', '#F2A71B', '#0F9D8F', '#C2266B'];
+    const seedSizes = [12, 15, 10, 14, 11, 16, 13, 9];
+    const craftXs = [0, 1, 2, 3, 4, 5, 6].map((i) => 70 + i * 143);
+    const hang = [104, 122, 96, 128, 110, 100, 118];
+    const nudge = [1.4, -1.2, 1, -1.5, 1.2, -1, 1.3];
+    const wave = (x) => 110 + 34 * Math.sin(x * 0.011) + 16 * Math.sin(x * 0.027);
+    let threadD = 'M0 ' + wave(0).toFixed(1);
+    for (let x = 20; x <= 1000; x += 20) threadD += ' L' + x + ' ' + wave(x).toFixed(1);
+    const s = this.state;
+    const { picked, strung, stamps, ctrlOpen, embossOn, shape, size, mode, part, planted, flower, garden, strands, beadColor, beadSize, stringMulti, signing, stemOn, pending } = s;
+    const setFlower = (patch) => this.setState({ flower: { ...flower, ...patch }, planted: false });
+    const partNames = { petal: 'petals', inner: 'inner loops', center: 'center' };
+    const pvPaths = this.flowerPaths({ ...flower, stemOn });
+    const pv = { ...flower, ...pvPaths, pw: stemOn ? 67 : 112 };
+    const page = this.strandPaths(strands);
+    let sp = { has: false, none: true, sd: {}, thread: '', stemD: '', vb: '0 0 1 1', pw: 1, ph: 1, label: '' };
+    if (strands.length) {
+      const g = this.strandGeom(strands, stemOn);
+      const k = Math.min(1.5, 100 / Math.max(g.w, g.h));
+      sp = { has: true, none: false, sd: page.sd, thread: page.thread, stemD: g.stemD, vb: g.vb, pw: Math.round(g.w * k), ph: Math.round(g.h * k), label: 'preview: a strung bead design of ' + strands.length + ' beads' + (stemOn ? ', on a beaded stem' : '') };
+    }
+    const isSigning = signing && mode !== 'emboss';
+    const piece = isSigning ? this.currentPiece() : null;
+    let pd = { isFlower: false, isStrand: false, x: 50, y: 80, boxW: 1, sd: {} };
+    if (piece) {
+      const base = { x: pending.x, y: pending.y, boxW: piece.w + 16 };
+      if (piece.kind === 'strand') {
+        const p = this.strandPaths(piece.beads);
+        pd = { ...base, isStrand: true, isFlower: false, sd: p.sd, thread: p.thread, stemD: piece.stemD, vb: piece.vb };
+      } else {
+        pd = { ...base, isStrand: false, isFlower: true, sd: {}, ...piece, ...this.flowerPaths(piece), x: pending.x, y: pending.y, boxW: piece.w + 16 };
+      }
+    }
+    const seg = (selected) => ({ bg: selected ? '#2A3C24' : 'transparent', fg: selected ? '#F2E8CF' : '#2A3C24' });
+    return {
+      patternD: this.patternD || (this.patternD = this.buildPattern()),
+      pressD: stamps.map((st, i) => this.stampPath(st, stamps[i - 1])).join(''),
+      page, sp, pv, pd,
+      seeds: (() => {
+        const list = [];
+        let n = 0;
+        for (let x = 6; x <= 994; x += 13) {
+          if (craftXs.some((c) => Math.abs(c - x) < 24)) continue;
+          const px = seedSizes[n % seedSizes.length];
+          list.push({ x: x / 10, y: Math.round(wave(x)), size: px + 'px', offset: (-px / 2) + 'px 0 0 ' + (-px / 2) + 'px', fill: colors[(n * 3 + Math.floor(n / 5)) % colors.length] });
+          n += 1;
+        }
+        return list;
+      })(),
+      threadD,
+      current: picked || '',
+      currentLower: picked ? picked.toLowerCase() : '',
+      hasPick: !!picked,
+      noPick: !picked,
+      sketchText: picked ? 'your sketch of ' + picked.toLowerCase() + ' goes here' : '',
+      makingText: picked ? 'a photo of you making ' + picked.toLowerCase() + ' goes here' : '',
+      finishedText: picked ? 'your finished ' + picked.toLowerCase() + ' goes here' : '',
+      progress: strung.length === 7 ? 'you have strung all 7 beads. thanks for looking.' : 'beads strung: ' + strung.length + ' of 7. pick a loose bead to string it.',
+      cursor: mode === 'string' || embossOn ? 'crosshair' : 'auto',
+      ctrlOpen, embossOn, size, planted, stemOn,
+      embossMode: mode === 'emboss',
+      flowerMode: mode === 'flower',
+      stringMode: mode === 'string',
+      isSigning,
+      notSigning: !signing,
+      hasPending: !!piece,
+      gCursor: piece ? 'crosshair' : 'auto',
+      gTouch: piece ? 'none' : 'auto',
+      modes: [['flower', 'flower'], ['string', 'freestyle'], ['emboss', 'emboss']].map(([id, label]) => ({
+        label, selected: id === mode, ...seg(id === mode),
+        pick: () => this.setState({ mode: id, signing: false, signError: '', stringNote: '' })
+      })),
+      onLabel: embossOn ? 'embossing is on' : 'embossing is off',
+      onBg: embossOn ? '#698F3F' : 'transparent',
+      addLabel: shape === 'Freestyle' ? 'draw a swirl for me' : shape === 'Dots' ? 'press a dot for me' : 'press a flower for me',
+      shapes: [['Freestyle', 'freestyle'], ['Flowers', 'flowers'], ['Dots', 'dots']].map(([id, label]) => ({
+        label, selected: id === shape, ...seg(id === shape),
+        pick: () => this.setState({ shape: id })
+      })),
+      previewLabel: 'preview: ' + this.describe({ ...flower, stemOn }),
+      parts: [['petal', 'petals'], ['inner', 'inner'], ['center', 'center']].map(([id, label]) => ({
+        label, selected: id === part, ...seg(id === part),
+        pick: () => this.setState({ part: id })
+      })),
+      swatchGroupLabel: 'bead color for the ' + partNames[part],
+      swatches: this.palette().map(([name, hex]) => {
+        const selected = flower[part] === hex && (part !== 'inner' || flower.innerOn);
+        return {
+          name, hex, selected,
+          ring: selected ? '0 0 0 2px #FBF7EA, 0 0 0 4px #2A3C24' : 'none',
+          pick: () => setFlower(part === 'inner' ? { inner: hex, innerOn: true } : { [part]: hex })
+        };
+      }),
+      petalCountLabel: flower.count + ' petals',
+      fewer: () => setFlower({ count: Math.max(5, flower.count - 1) }),
+      more: () => setFlower({ count: Math.min(8, flower.count + 1) }),
+      innerOn: flower.innerOn,
+      innerLabel: flower.innerOn ? 'inner loops: on' : 'inner loops: off',
+      toggleInner: () => setFlower({ innerOn: !flower.innerOn }),
+      stemLabel: stemOn ? 'stem added' : 'add a stem',
+      stemBg: stemOn ? '#698F3F' : 'transparent',
+      stemFg: stemOn ? '#141E11' : '#2A3C24',
+      toggleStem: () => this.setState({ stemOn: !stemOn, planted: false }),
+      colorModes: [[false, 'one color'], [true, 'multicolor']].map(([multi, label]) => ({
+        label, selected: multi === stringMulti, ...seg(multi === stringMulti),
+        pick: () => this.setState({ stringMulti: multi })
+      })),
+      stringSwatches: this.palette().map(([name, hex]) => {
+        const selected = !stringMulti && hex === beadColor;
+        return {
+          name, hex, selected,
+          ring: selected ? '0 0 0 2px #FBF7EA, 0 0 0 4px #2A3C24' : 'none',
+          pick: () => this.setState({ beadColor: hex, stringMulti: false })
+        };
+      }),
+      beadSizes: [['small', 4], ['medium', 6], ['large', 8]].map(([label, r]) => ({
+        label, selected: r === beadSize, ...seg(r === beadSize),
+        pick: () => this.setState({ beadSize: r })
+      })),
+      addLoop: (e) => {
+        const root = e.currentTarget.closest('[data-root]');
+        this.strokeId += 1;
+        const cx = Math.round(80 + Math.random() * (root.offsetWidth - 160));
+        const cy = Math.round(80 + Math.random() * (root.offsetHeight - 160));
+        const n = Math.floor((Math.PI * 2 * 40) / (beadSize * 2 + 1));
+        const loop = [];
+        for (let j = 0; j <= n; j++) {
+          const a = (j / n) * Math.PI * 2;
+          loop.push([Math.round(cx + 40 * Math.cos(a)), Math.round(cy + 40 * Math.sin(a)), beadSize, this.nextColor(), this.strokeId]);
+        }
+        this.setState({ strands: [...strands, ...loop].slice(-1500), stringNote: '', planted: false });
+      },
+      undoStrand: () => {
+        const lastStroke = strands.length ? strands[strands.length - 1][4] : null;
+        this.setState({ strands: strands.filter((st) => st[4] !== lastStroke) });
+      },
+      clearStrands: () => this.setState({ strands: [] }),
+      hasStringNote: !!s.stringNote,
+      stringNote: s.stringNote,
+      startSign: (e) => {
+        if (mode === 'string' && !strands.length) { this.setState({ stringNote: 'string a few beads first' }); return; }
+        if (mode === 'string' && strands.length > this.maxBeads) { this.setState({ stringNote: 'that is a lot of beads! undo a few (under ' + this.maxBeads + ') to plant it' }); return; }
+        this.setState({ signing: true, signError: '', planted: false, pending: { x: 50, y: 80 } });
+        const g = e.currentTarget.ownerDocument.getElementById('garden');
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (g && g.scrollIntoView) g.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      },
+      cancelSign: () => this.setState({ signing: false, signError: '' }),
+      gDown: (e) => {
+        if (!piece) return;
+        this.gDrag = true;
+        this.setPendingFromEvent(e);
+      },
+      gMove: (e) => {
+        if (!piece || !this.gDrag) return;
+        this.setPendingFromEvent(e);
+      },
+      gUp: () => { this.gDrag = false; },
+      pendingKey: (e) => {
+        const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        this.setState({ pending: { x: Math.min(96, Math.max(4, pending.x + step[0])), y: Math.min(98, Math.max(12, pending.y + step[1])) } });
+      },
+      makerName: s.makerName,
+      makerSite: s.makerSite,
+      setMakerName: (e) => this.setState({ makerName: e.target.value, signError: '' }),
+      setMakerSite: (e) => this.setState({ makerSite: e.target.value, signError: '' }),
+      hasSignError: !!s.signError,
+      signError: s.signError,
+      confirmPlant: async () => {
+        if (s.saving) return;
+        const name = s.makerName.trim();
+        if (!name) { this.setState({ signError: 'add your name to plant it' }); return; }
+        const site = this.cleanUrl(s.makerSite);
+        if (site === null || (site && site.length > 200)) { this.setState({ signError: "that website doesn't look right. fix it or leave it empty" }); return; }
+        const item = this.currentPiece();
+        if (!item) return;
+        const planted = { ...item, x: pending.x, y: pending.y, maker: name.slice(0, 40), site };
+        const row = this.toRow(planted, this.newId());
+        this.setState({ saving: true, signError: '' });
+        let note;
+        try {
+          note = (await gardenStore.plant(row)) ? 'planted! it blooms for everyone once salina waters it.' : 'planted! (the shared garden is not connected yet, so only you can see this one.)';
+        } catch (e) {
+          console.warn('could not plant', e);
+          this.setState({ saving: false, signError: "the garden couldn't take it just now. try again in a moment" });
+          return;
+        }
+        gardenStore.rememberMine(row);
+        this.setState({ garden: [...this.state.garden, { ...planted, id: row.id }], planted: true, plantedNote: note, saving: false, signing: false, signError: '', strands: mode === 'string' ? [] : this.state.strands });
+      },
+      plantedNote: s.plantedNote,
+      submitLabel: s.saving ? 'planting…' : 'submit',
+      gardenCount: garden.length + (garden.length === 1 ? ' flower' : ' flowers'),
+      countWord: garden.length === 1 ? 'flower' : 'flowers',
+      countDigits: String(garden.length).split('').map((ch, i) => {
+        const looks = [
+          { bg: '#B8A1E3', fg: '#2A3C24', font: "'Abril Fatface', serif", weight: 400, size: '32px', rot: '-4deg', pad: '7px 13px 9px', clip: 'polygon(4% 0, 97% 5%, 100% 93%, 0 100%)' },
+          { bg: '#7FC8E8', fg: '#6D3FC0', font: "'Atkinson Hyperlegible', sans-serif", weight: 700, size: '27px', rot: '3deg', pad: '8px 14px', clip: 'polygon(0 7%, 100% 0, 95% 100%, 5% 93%)' },
+          { bg: '#F2A71B', fg: '#2A3C24', font: "'Young Serif', serif", weight: 400, size: '30px', rot: '-2deg', pad: '7px 13px 8px', clip: 'polygon(6% 3%, 100% 0, 97% 96%, 0 100%)' },
+          { bg: '#F6C1CF', fg: '#C2266B', font: "'Abril Fatface', serif", weight: 400, size: '28px', rot: '5deg', pad: '8px 13px', clip: 'polygon(0 0, 94% 6%, 100% 100%, 3% 92%)' }
+        ];
+        return { ch, ...looks[(i + Number(ch)) % looks.length] };
+      }),
+      garden: garden.map((g, i) => {
+        const mark = this.marker(i);
+        const base = { ...g, ...mark };
+        if (g.kind === 'strand') {
+          const p = this.strandPaths(g.beads);
+          return { ...base, isStrand: true, isFlower: false, sd: p.sd, thread: p.thread, label: 'a strung bead design of ' + g.beads.length + ' beads' + (g.stemOn ? ' on a beaded stem' : '') + ', made by ' + g.maker + ', marked with a ' + mark.markerName };
+        }
+        return { ...base, isStrand: false, isFlower: true, sd: {}, thread: '', vb: '0 0 1 1', ...this.flowerPaths(g), label: this.describe(g) + ', made by ' + g.maker + ', marked with a ' + mark.markerName };
+      }),
+      makers: garden.map((g, i) => ({ n: i + 1, ...this.marker(i), name: g.maker, url: g.site, hasUrl: !!g.site, noUrl: !g.site })),
+      toggleCtrl: () => this.setState({ ctrlOpen: !ctrlOpen }),
+      toggleOn: () => this.setState({ embossOn: !embossOn }),
+      changeSize: (e) => this.setState({ size: Number(e.target.value) }),
+      addOne: (e) => {
+        const root = e.currentTarget.closest('[data-root]');
+        this.strokeId += 1;
+        const startX = Math.round(Math.random() * root.offsetWidth);
+        const startY = Math.round(Math.random() * root.offsetHeight);
+        if (shape === 'Freestyle') {
+          const swirl = [];
+          for (let t = 0; t <= 36; t++) {
+            const a = t * 0.45;
+            swirl.push([Math.round(startX + t * 2.2 * Math.cos(a)), Math.round(startY + t * 2.2 * Math.sin(a)), size, shape, this.strokeId]);
+          }
+          this.setState({ stamps: [...stamps, ...swirl].slice(-1200) });
+          return;
+        }
+        this.addStamp(startX, startY);
+      },
+      undo: () => {
+        const lastStroke = stamps.length ? stamps[stamps.length - 1][4] : null;
+        this.setState({ stamps: stamps.filter((st) => st[4] !== lastStroke) });
+      },
+      clearAll: () => this.setState({ stamps: [] }),
+      startPress: (e) => {
+        const tool = mode === 'string' ? 'string' : embossOn ? 'emboss' : null;
+        if (!tool || e.target.closest('button, a, p, h1, h2, h3, input, label, .panel, .ctrl, .garden')) return;
+        this.tool = tool;
+        this.pressing = true;
+        this.strokeId += 1;
+        this.addFromEvent(e);
+      },
+      movePress: (e) => {
+        if (!this.pressing) return;
+        if (window.getSelection) window.getSelection().removeAllRanges();
+        this.addFromEvent(e);
+      },
+      endPress: () => { this.pressing = false; },
+      beads: names.map((name, i) => {
+        const base = 70 + i * 143;
+        const isStrung = strung.includes(name);
+        const selected = name === picked;
+        return {
+          name, selected,
+          aria: isStrung ? name.toLowerCase() + ', strung on the thread' : 'a loose bead, ' + (i + 1) + ' of 7. string it',
+          x: isStrung ? base / 10 : base / 10 + nudge[i],
+          y: Math.round(wave(base) + (isStrung ? 0 : hang[i])),
+          size: sizes[i] + 'px',
+          fill: craftColors[i],
+          ring: selected ? '0 0 0 3px #F2E8CF, 0 0 0 6px #2A3C24' : 'none',
+          pick: () => this.setState({ picked: name, strung: isStrung ? strung : [...strung, name] })
+        };
+      })
+    };
+  }
+}
+
+mountTemplate(Component, document.getElementById("home-template"), document.getElementById("app"));

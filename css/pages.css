@@ -1,0 +1,64 @@
+/* pages.css — shared look for the why, words, buy and me pages. */
+body {
+  margin: 0;
+  background: #F2E8CF url("../images/emboss-tile.svg") repeat top center;
+  color: #2A3C24;
+  font-family: 'Atkinson Hyperlegible', sans-serif;
+  font-size: 20px;
+  line-height: 1.5;
+}
+a { color: inherit; text-underline-offset: 5px; }
+a:hover { text-decoration-thickness: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px dashed #2A3C24; outline-offset: 4px; }
+
+.top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 20px 8px;
+  text-align: center;
+}
+.name {
+  font-family: 'Young Serif', serif;
+  font-size: clamp(44px, 6vw, 76px);
+  line-height: 1.05;
+  color: #7D6B91;
+  text-decoration: none;
+}
+.top nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 32px; font-size: 22px; }
+.top nav a { padding: 10px 0; }
+.top nav a[aria-current="page"] { text-decoration-thickness: 3px; font-weight: 700; }
+
+main {
+  max-width: 760px;
+  margin: 24px auto 64px;
+  padding: 32px clamp(20px, 5vw, 48px);
+  box-sizing: border-box;
+  background: #FBF7EA;
+  border: 3px solid #2A3C24;
+  border-radius: 18px;
+}
+@media (max-width: 800px) { main { margin: 16px 16px 48px; } }
+h1, h2 { font-family: 'Young Serif', serif; font-weight: 400; color: #7D6B91; line-height: 1.1; }
+h1 { margin: 0 0 16px; font-size: clamp(32px, 4vw, 52px); }
+h2 { margin: 32px 0 8px; font-size: 28px; }
+p { margin: 0 0 16px; }
+.soon { color: #5b5466; font-style: italic; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid #2A3C24;
+  border-radius: 10px;
+  background: #2A3C24;
+  color: #F2E8CF;
+  font-weight: 700;
+  text-decoration: none;
+}
+.button:hover { background: #698F3F; color: #141E11; }
+
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #2A3C24; vertical-align: -1px; margin-right: 8px; }

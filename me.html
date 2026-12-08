@@ -10,23 +10,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,100,1&family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/contact.css">
 </head>
-<body>
+<body data-open-contact>
 <header class="top">
 <a class="name" href="index.html">salina</a>
 <nav aria-label="Main">
 <a href="why.html" aria-label="why: about me">why</a>
 <a href="words.html" aria-label="words: blog">words</a>
-<a href="buy.html" aria-label="buy: Etsy shop">buy</a>
+<a href="https://salinamakesthings.etsy.com" target="_blank" rel="noopener" aria-label="buy: my Etsy shop, opens in a new tab">buy</a>
 <a href="me.html" aria-label="me: contact" aria-current="page">me</a>
 </nav>
 </header>
 <main>
 <h1>me</h1>
-<p>for commissions, questions, or just to say hi:</p>
-<!-- Replace with your real contact details. -->
-<p><span class="dot" style="background:#EC6A9C"></span>email: [your email]</p>
-<p><span class="dot" style="background:#0F9D8F"></span>instagram: [your handle]</p>
+<p>for commissions, questions, or just to say hi.</p>
+<p><button class="button" type="button" onclick="openContact()"><span class="dot" style="background:#EC6A9C"></span>write to me</button></p>
 </main>
+<script src="js/config.js"></script>
+<script src="js/contact.js"></script>
 </body>
 </html>

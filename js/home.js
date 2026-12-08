@@ -4,7 +4,7 @@
 
   Things you might want to change are near the top of renderVals():
     names        the 7 crafts hidden in the loose beads
-  and in state.garden: your own starter flowers.
+  and in state.garden: starter flowers (empty for now).
 */
 class Component extends DCLogic {
   circlePath(x, y, r) { return 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0'; }
@@ -189,11 +189,8 @@ class Component extends DCLogic {
     strands: [], beadColor: '#1F6FB2', beadSize: 6, stringMulti: false, stringNote: '', stemOn: false,
     signing: false, pending: { x: 50, y: 80 }, makerName: '', makerSite: '', signError: '',
     flower: { petal: '#EC6A9C', inner: '#F6C1CF', center: '#F2A71B', count: 6, innerOn: true },
-    garden: [
-      { kind: 'flower', petal: '#1F6FB2', inner: '#7FC8E8', center: '#FBF7EA', count: 5, innerOn: true, stemOn: true, x: 20, y: 92, w: 104, maker: 'salina', site: '' },
-      { kind: 'flower', petal: '#C2266B', inner: '#F6C1CF', center: '#F2A71B', count: 7, innerOn: true, stemOn: true, x: 52, y: 62, w: 124, maker: 'salina', site: '' },
-      { kind: 'flower', petal: '#F2A71B', inner: '#E8553D', center: '#6D3FC0', count: 6, innerOn: false, stemOn: true, x: 80, y: 90, w: 96, maker: 'salina', site: '' }
-    ]
+    // your own starter flowers could go here, e.g. { kind: 'flower', petal: '#1F6FB2', ... }
+    garden: [],
   };
   pressing = false;
   gDrag = false;
@@ -495,6 +492,8 @@ class Component extends DCLogic {
         }
         return { ...base, isStrand: false, isFlower: true, sd: {}, thread: '', vb: '0 0 1 1', ...this.flowerPaths(g), label: this.describe(g) + ', made by ' + g.maker + ', marked with a ' + mark.markerName };
       }),
+      hasMakers: garden.length > 0,
+      noMakers: garden.length === 0,
       makers: garden.map((g, i) => ({ n: i + 1, ...this.marker(i), name: g.maker, url: g.site, hasUrl: !!g.site, noUrl: !g.site })),
       toggleCtrl: () => this.setState({ ctrlOpen: !ctrlOpen }),
       toggleOn: () => this.setState({ embossOn: !embossOn }),

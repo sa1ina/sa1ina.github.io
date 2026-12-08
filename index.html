@@ -10,13 +10,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,100,1&family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/contact.css">
 </head>
 <body>
 <div id="app"></div>
 <noscript>
 <div style="max-width: 640px; margin: 40px auto; padding: 0 20px; font-family: sans-serif; color: #2A3C24">
 <h1>salina</h1>
-<p>this page is interactive and needs JavaScript. you can still visit <a href="why.html">why</a>, <a href="words.html">words</a>, <a href="buy.html">buy</a> and <a href="me.html">me</a>.</p>
+<p>this page is interactive and needs JavaScript. you can still visit <a href="why.html">why</a>, <a href="words.html">words</a>, <a href="https://salinamakesthings.etsy.com">buy</a> and <a href="me.html">me</a>.</p>
 </div>
 </noscript>
 
@@ -40,7 +41,7 @@
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
 <h1 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 1; font-size: clamp(44px, 6vw, 76px); line-height: 1.05; color: #7D6B91">salina</h1>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; font-size: 18px">
-<a href="why.html" aria-label="why: about me" style="padding: 8px 0">why</a><a href="words.html" aria-label="words: blog" style="padding: 8px 0">words</a><a href="buy.html" aria-label="buy: Etsy shop" style="padding: 8px 0">buy</a><a href="me.html" aria-label="me: contact" style="padding: 8px 0">me</a>
+<a href="why.html" aria-label="why: about me" style="padding: 8px 0">why</a><a href="words.html" aria-label="words: blog" style="padding: 8px 0">words</a><a href="https://salinamakesthings.etsy.com" target="_blank" rel="noopener" aria-label="buy: my Etsy shop, opens in a new tab" style="padding: 8px 0">buy</a><a href="me.html" aria-label="me: contact" style="padding: 8px 0">me</a>
 </nav>
 </div>
 <div class="stage" style="position: relative; height: 330px">
@@ -173,6 +174,7 @@
 </span>
 <span aria-hidden="true">{{countWord}}</span>
 </p>
+<sc-if value="{{hasMakers}}" hint-placeholder-val="{{ true }}">
 <h3 style="margin: 0 0 8px; font-family: 'Young Serif', serif; font-weight: 400; font-size: 24px; line-height: 1.2; color: #7D6B91">made by</h3>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; font-size: 18px; text-align: left">
 <sc-for list="{{makers}}" as="mk" hint-placeholder-count="3">
@@ -188,6 +190,10 @@
 </li>
 </sc-for>
 </ul>
+</sc-if>
+<sc-if value="{{noMakers}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 18px">nothing planted yet. be the first!</p>
+</sc-if>
 </div>
 </section>
 <div aria-hidden="true" style="height: {{signSpace}}"></div>
@@ -344,5 +350,6 @@ create something!
 <script src="js/renderer.js"></script>
 <script src="js/garden.js"></script>
 <script src="js/home.js"></script>
+<script src="js/contact.js"></script>
 </body>
 </html>

@@ -58,8 +58,10 @@ p { margin: 0 0 16px; }
   border-radius: 10px;
   background: #2A3C24;
   color: #F2E8CF;
+  font: inherit;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
 }
 .button:hover { background: #698F3F; color: #141E11; }
 

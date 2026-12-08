@@ -7,7 +7,7 @@
 (function () {
   var cfg = window.SALINA_CONFIG || {};
   var FADE_MS = 160;
-  var dialog, form, note, sendBtn, lastFocus;
+  var dialog, form, done, note, sendBtn, lastFocus;
 
   function build() {
     dialog = document.createElement('dialog');
@@ -30,12 +30,19 @@
         '<input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<button type="submit" class="send">send</button>' +
         '<p class="note" role="status" aria-live="polite"></p>' +
-      '</form>';
+      '</form>' +
+      '<div class="done" hidden>' +
+        '<div class="contact-top"><span></span>' +
+          '<button type="button" class="x" aria-label="close">×</button>' +
+        '</div>' +
+        '<p class="received" tabindex="-1">received.</p>' +
+      '</div>';
     document.body.appendChild(dialog);
     form = dialog.querySelector('form');
+    done = dialog.querySelector('.done');
     note = dialog.querySelector('.note');
     sendBtn = dialog.querySelector('.send');
-    dialog.querySelector('.x').addEventListener('click', close);
+    dialog.querySelectorAll('.x').forEach(function (b) { b.addEventListener('click', close); });
     dialog.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
     dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); });
     form.addEventListener('submit', send);
@@ -52,6 +59,8 @@
     if (dialog.open) return;
     lastFocus = document.activeElement;
     setNote('');
+    form.hidden = false;
+    done.hidden = true;
     dialog.showModal();
     form.elements.name.focus();
     requestAnimationFrame(function () { dialog.classList.add('open'); });
@@ -96,8 +105,9 @@
       return res.json().then(function (body) { if (!res.ok || !body.success) throw new Error(body.message || res.status); });
     }).then(function () {
       form.reset();
-      setNote("sent! thanks for writing. i'll get back to you soon.");
-      setTimeout(close, 1800);
+      form.hidden = true;
+      done.hidden = false;
+      done.querySelector('.received').focus();
     }).catch(function (err) {
       console.warn('contact form failed', err);
       setNote("that didn't send. try again in a moment", true);

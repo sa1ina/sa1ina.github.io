@@ -1,7 +1,7 @@
 /* home.css — styles for the homepage (most styling sits inline in index.html). */
 body{margin:0}
 a{color:inherit;text-underline-offset:5px}a:hover{text-decoration-thickness:3px}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:3px dashed #2A3C24;outline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:1.5px dashed #2A3C24;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width: 1000px){.link{display:none}}
 .spot{transition:top .45s ease-out,left .45s ease-out}

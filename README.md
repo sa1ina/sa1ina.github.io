@@ -6,7 +6,8 @@ This folder is your whole website. It is plain HTML, CSS and JavaScript, with no
 
 | file | what it is | will you edit it? |
 |---|---|---|
-| `index.html` | the homepage layout and its words | sometimes |
+| `index.html`, `garden.html` | the homepage (beads) and the community garden page | rarely |
+| `layout.html` | the layout and words for both of those pages | sometimes |
 | `why.html`, `words.html`, `me.html` | the menu pages (buy goes straight to Etsy) | yes, often |
 | `css/pages.css` | the look of the four menu pages | rarely |
 | `css/home.css` | a few homepage styles | rarely |
@@ -103,7 +104,7 @@ Until the key is added, the pop-up says *"the contact form isn't connected yet."
 
 ### Previewing on your computer before uploading
 
-Double-clicking `index.html` mostly works. For an exact preview, open Terminal in this folder and run:
+The homepage and garden page need a small local server to preview, because they load `layout.html`. Open Terminal in this folder and run:
 
 ```bash
 ruby -run -e httpd . -p 8080

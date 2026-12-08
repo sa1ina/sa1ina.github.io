@@ -38,7 +38,9 @@
 .contact .send { margin-top: 8px; min-height: 48px; background: #2A3C24; color: #F2E8CF; }
 .contact .send:hover { background: #698F3F; color: #141E11; }
 .contact .x { width: 44px; padding: 0; background: transparent; color: #2A3C24; font-size: 22px; line-height: 1; }
-.contact :focus-visible { outline: 3px dashed #2A3C24; outline-offset: 3px; }
+.contact :focus-visible { outline: 1.5px dashed #2A3C24; outline-offset: 3px; }
+.contact .done[hidden], .contact form[hidden] { display: none; }
+.contact .received { margin: 40px 0 56px; text-align: center; font-family: 'Young Serif', serif; font-size: 40px; line-height: 1; color: #7D6B91; outline: none; }
 .contact .note { margin: 4px 0 0; font-size: 15px; }
 .contact .note.error { color: #A3262A; }
 .contact .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

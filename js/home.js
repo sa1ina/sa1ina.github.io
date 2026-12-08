@@ -168,7 +168,25 @@ class Component extends DCLogic {
     return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
   }
   maxBeads = 600;
+  onGarden = document.body.getAttribute('data-page') === 'garden';
   async didMount() {
+    if (!this.onGarden) return;
+    // a piece someone started on the homepage and chose to plant
+    let carried = null;
+    try { carried = JSON.parse(sessionStorage.getItem('salina-carry') || 'null'); sessionStorage.removeItem('salina-carry'); } catch (e) { carried = null; }
+    if (carried && (carried.mode === 'flower' || carried.mode === 'string')) {
+      const f = carried.flower || {};
+      const hexes = this.palette().map((c) => c[1]);
+      const okFlower = [f.petal, f.inner, f.center].every((h) => hexes.includes(h)) && Number.isInteger(f.count);
+      this.setState({
+        ctrlOpen: true, signing: true, signError: '', planted: false, pending: { x: 50, y: 80 },
+        mode: carried.mode, stemOn: !!carried.stemOn,
+        flower: okFlower ? { petal: f.petal, inner: f.inner, center: f.center, count: f.count, innerOn: !!f.innerOn } : this.state.flower,
+        strands: Array.isArray(carried.strands) ? carried.strands.slice(0, this.maxBeads) : []
+      });
+      const g = document.getElementById('garden');
+      if (g) g.scrollIntoView({ block: window.innerWidth < 820 ? 'start' : 'center' });
+    }
     const mine = gardenStore.loadMine();
     let shared = [];
     try {
@@ -267,7 +285,7 @@ class Component extends DCLogic {
     return { kind: 'flower', ...flower, stemOn, w: stemOn ? 110 : 96 };
   }
   renderVals() {
-    const names = ['Metal embossing', 'Embossed matchboxes', 'Beaded flowers', 'Beaded hair clips', 'Beaded bookmarks', 'Drawings', 'Craft sketches'];
+    const names = ['metal embossing', 'embossed matchboxes', 'beaded flowers', 'beaded hair clips', 'beaded bookmarks', 'drawings', 'craft sketches'];
     const sizes = [34, 42, 30, 40, 46, 32, 38];
     const colors = ['#C2266B', '#E8553D', '#F2A71B', '#EC6A9C', '#0F9D8F', '#1F6FB2', '#6D3FC0'];
     const craftColors = ['#1F6FB2', '#E8553D', '#EC6A9C', '#6D3FC0', '#F2A71B', '#0F9D8F', '#C2266B'];
@@ -327,13 +345,17 @@ class Component extends DCLogic {
       sketchText: picked ? 'your sketch of ' + picked.toLowerCase() + ' goes here' : '',
       makingText: picked ? 'a photo of you making ' + picked.toLowerCase() + ' goes here' : '',
       finishedText: picked ? 'your finished ' + picked.toLowerCase() + ' goes here' : '',
-      progress: strung.length === 7 ? 'you have strung all 7 beads. thanks for looking.' : 'beads strung: ' + strung.length + ' of 7. pick a loose bead to string it.',
+      progress: 'beads strung: ' + strung.length + ' of 7. pick a loose bead to string it.',
+      allStrung: strung.length === 7,
+      notAllStrung: strung.length !== 7,
       cursor: mode !== 'string' && embossOn ? 'crosshair' : 'auto',
       ctrlOpen, embossOn, size, planted, stemOn,
       embossMode: mode === 'emboss',
       flowerMode: mode === 'flower',
       stringMode: mode === 'string',
       isSigning,
+      onHome: !this.onGarden,
+      onGarden: this.onGarden,
       signSpace: isSigning ? "45vh" : "0px",
       notSigning: !signing,
       hasPending: !!piece,
@@ -420,6 +442,11 @@ class Component extends DCLogic {
       startSign: (e) => {
         if (mode === 'string' && !strands.length) { this.setState({ stringNote: 'string a few beads first' }); return; }
         if (mode === 'string' && strands.length > this.maxBeads) { this.setState({ stringNote: 'that is a lot of beads! undo a few (under ' + this.maxBeads + ') to plant it' }); return; }
+        if (!this.onGarden) {
+          try { sessionStorage.setItem('salina-carry', JSON.stringify({ mode, flower, strands, stemOn })); } catch (err) { /* storage blocked */ }
+          window.location.href = 'garden.html';
+          return;
+        }
         this.setState({ signing: true, signError: '', planted: false, pending: { x: 50, y: 80 } });
         const g = e.currentTarget.ownerDocument.getElementById('garden');
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -552,4 +579,9 @@ class Component extends DCLogic {
   }
 }
 
-mountTemplate(Component, document.getElementById("home-template"), document.getElementById("app"));
+// load the shared layout (layout.html), then draw the page
+fetch('layout.html').then((res) => res.text()).then((html) => {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  mountTemplate(Component, tpl, document.getElementById('app'));
+});

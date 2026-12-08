@@ -8,7 +8,7 @@
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,100,1&family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
@@ -35,29 +35,12 @@
 <path d="{{pressD}}" fill="#FFFBEF" transform="translate(-1.5 -1.5)"></path>
 <path d="{{pressD}}" fill="#F2E8CF"></path>
 </svg>
-<svg aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none">
-<path d="{{page.thread}}" fill="none" stroke="#2A3C24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-<g stroke="#2A3C24" stroke-width="1.5">
-<path d="{{page.sd.c0}}" fill="#C2266B"></path>
-<path d="{{page.sd.c1}}" fill="#E8553D"></path>
-<path d="{{page.sd.c2}}" fill="#F2A71B"></path>
-<path d="{{page.sd.c3}}" fill="#EC6A9C"></path>
-<path d="{{page.sd.c4}}" fill="#0F9D8F"></path>
-<path d="{{page.sd.c5}}" fill="#1F6FB2"></path>
-<path d="{{page.sd.c6}}" fill="#6D3FC0"></path>
-<path d="{{page.sd.c7}}" fill="#B8A1E3"></path>
-<path d="{{page.sd.c8}}" fill="#7FC8E8"></path>
-<path d="{{page.sd.c9}}" fill="#F6C1CF"></path>
-<path d="{{page.sd.c10}}" fill="#FBF7EA"></path>
-<path d="{{page.sd.c11}}" fill="#2A3C24"></path>
-</g>
-</svg>
 <div style="position: relative; max-width: 1280px; margin: 0 auto; padding: 28px clamp(20px, 5vw, 64px) 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
 <main style="display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
-<h1 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(44px, 6vw, 76px); line-height: 1.05; color: #7D6B91">salina</h1>
-<nav aria-label="Main" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 32px; font-size: 22px">
-<a href="why.html" aria-label="why: about me" style="padding: 10px 0">why</a><a href="words.html" aria-label="words: blog" style="padding: 10px 0">words</a><a href="buy.html" aria-label="buy: Etsy shop" style="padding: 10px 0">buy</a><a href="me.html" aria-label="me: contact" style="padding: 10px 0">me</a>
+<h1 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 1; font-size: clamp(44px, 6vw, 76px); line-height: 1.05; color: #7D6B91">salina</h1>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; font-size: 18px">
+<a href="why.html" aria-label="why: about me" style="padding: 8px 0">why</a><a href="words.html" aria-label="words: blog" style="padding: 8px 0">words</a><a href="buy.html" aria-label="buy: Etsy shop" style="padding: 8px 0">buy</a><a href="me.html" aria-label="me: contact" style="padding: 8px 0">me</a>
 </nav>
 </div>
 <div class="stage" style="position: relative; height: 330px">
@@ -115,7 +98,7 @@
 <div onPointerDown="{{gDown}}" onPointerMove="{{gMove}}" onPointerUp="{{gUp}}" onPointerLeave="{{gUp}}" onPointerCancel="{{gUp}}" style="position: relative; align-self: center; width: 66.666%; min-width: min(100%, 320px); aspect-ratio: 6 / 5; box-sizing: border-box; border: 3px solid #2A3C24; border-radius: 18px; background: #FBF7EA; overflow: hidden; cursor: {{gCursor}}; touch-action: {{gTouch}}">
 <svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 30px; pointer-events: none"><path d="M0 18c120-14 240 10 380 2s260-16 380-4 180 10 240 4V40H0z" fill="#4F6E2E"></path></svg>
 <sc-for list="{{garden}}" as="g" hint-placeholder-count="3">
-<div style="position: absolute; left: {{g.x}}%; top: {{g.y}}%; width: {{g.w}}px; transform: translate(-50%, -100%); pointer-events: none">
+<div style="position: absolute; left: {{g.x}}%; top: {{g.y}}%; width: {{g.wPct}}%; transform: translate(-50%, -100%); pointer-events: none">
 <sc-if value="{{g.isFlower}}" hint-placeholder-val="{{ true }}">
 <svg class="bloom" role="img" aria-label="{{g.label}}" viewBox="{{g.fvb}}" style="display: block; width: 100%">
 <path d="{{g.stemD}}" fill="#698F3F" stroke="#2A3C24" stroke-width="1.2"></path>
@@ -144,11 +127,11 @@
 </g>
 </svg>
 </sc-if>
-<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" style="position: absolute; left: calc(50% + 7px); bottom: 2px"><path d="{{g.shapeD}}" fill="{{g.shapeFill}}"></path></svg>
+<svg class="gmark" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" style="position: absolute; left: calc(50% + 7px); bottom: 2px"><path d="{{g.shapeD}}" fill="{{g.shapeFill}}"></path></svg>
 </div>
 </sc-for>
 <sc-if value="{{hasPending}}" hint-placeholder-val="{{ false }}">
-<button type="button" onKeyDown="{{pendingKey}}" aria-label="your piece, ready to place. use the arrow keys to move it" style="position: absolute; left: {{pd.x}}%; top: {{pd.y}}%; width: {{pd.boxW}}px; transform: translate(-50%, -100%); padding: 6px; border: 2px dashed #2A3C24; border-radius: 12px; background: transparent; cursor: move; touch-action: none">
+<button type="button" onKeyDown="{{pendingKey}}" aria-label="your piece, ready to place. use the arrow keys to move it" style="position: absolute; left: {{pd.x}}%; top: {{pd.y}}%; width: calc({{pd.wPct}}% + 12px); transform: translate(-50%, -100%); padding: 4px; border: 2px dashed #2A3C24; border-radius: 12px; background: transparent; cursor: move; touch-action: none">
 <sc-if value="{{pd.isFlower}}" hint-placeholder-val="{{ true }}">
 <svg aria-hidden="true" viewBox="{{pd.fvb}}" style="display: block; width: 100%">
 <path d="{{pd.stemD}}" fill="#698F3F" stroke="#2A3C24" stroke-width="1.2"></path>
@@ -207,6 +190,7 @@
 </ul>
 </div>
 </section>
+<div aria-hidden="true" style="height: {{signSpace}}"></div>
 </main>
 </div>
 <div class="ctrl" style="position: fixed; right: 20px; bottom: 20px; z-index: 10; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; font-size: 16px; line-height: 1.25; cursor: auto">
@@ -240,12 +224,10 @@ create something!
 </sc-if>
 
 <sc-if value="{{stringMode}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: center; justify-content: center; min-height: 112px; background: #F2E8CF; border-radius: 10px; padding: 6px; box-sizing: border-box">
-<sc-if value="{{sp.has}}" hint-placeholder-val="{{ false }}">
-<svg role="img" aria-label="{{sp.label}}" viewBox="{{sp.vb}}" width="{{sp.pw}}" height="{{sp.ph}}">
-<path d="{{sp.stemD}}" fill="#698F3F" stroke="#2A3C24" stroke-width="1.2" vector-effect="non-scaling-stroke"></path>
-<path d="{{sp.thread}}" fill="none" stroke="#2A3C24" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
-<g stroke="#2A3C24" stroke-width="1.2" vector-effect="non-scaling-stroke">
+<div onPointerDown="{{padDown}}" onPointerMove="{{padMove}}" onPointerUp="{{padUp}}" onPointerLeave="{{padUp}}" onPointerCancel="{{padUp}}" role="img" aria-label="{{sp.label}}" style="position: relative; width: 100%; aspect-ratio: 292 / 200; background: #F2E8CF; border: 2px dashed #B9AC86; border-radius: 10px; box-sizing: border-box; overflow: hidden; touch-action: none; cursor: crosshair">
+<svg aria-hidden="true" viewBox="0 0 292 200" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+<path d="{{sp.thread}}" fill="none" stroke="#2A3C24" stroke-width="1.5"></path>
+<g stroke="#2A3C24" stroke-width="1.2">
 <path d="{{sp.sd.c0}}" fill="#C2266B"></path>
 <path d="{{sp.sd.c1}}" fill="#E8553D"></path>
 <path d="{{sp.sd.c2}}" fill="#F2A71B"></path>
@@ -260,9 +242,8 @@ create something!
 <path d="{{sp.sd.c11}}" fill="#2A3C24"></path>
 </g>
 </svg>
-</sc-if>
 <sc-if value="{{sp.none}}" hint-placeholder-val="{{ true }}">
-<p style="margin: 0; font-size: 15px; text-align: center">drag across the page to string beads freestyle. your design shows up here.</p>
+<p style="position: absolute; inset: 0; margin: 0; padding: 0 24px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; pointer-events: none">draw in here to string beads</p>
 </sc-if>
 </div>
 <sc-if value="{{notSigning}}" hint-placeholder-val="{{ true }}">

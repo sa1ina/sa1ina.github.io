@@ -11,3 +11,5 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px dashed #2A3
 .bloom{transform-origin:50% 100%;animation:grow .5s ease-out}
 @media (prefers-reduced-motion: reduce){.spot,.circle{transition:none}.bead:hover .circle{transform:none}.bloom{animation:none}}
 @media (max-width: 820px){.stage{height:auto!important;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.thread,.seed{display:none}.spot{position:static!important;margin:0!important}}
+@media (max-width: 820px){.gmark{width:13px;height:13px}}
+@media (max-width: 820px){.ctrl [aria-label="create something"]{max-height:44vh!important}}

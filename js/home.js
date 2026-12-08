@@ -246,6 +246,13 @@ class Component extends DCLogic {
     const x = Math.round((e.clientX - rect.left) / scale), y = Math.round((e.clientY - rect.top) / scale);
     if (this.tool === 'string') this.addBead(x, y); else this.addStamp(x, y);
   }
+  addPadBead(e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * 292);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * 200);
+    if (x < 2 || y < 2 || x > 290 || y > 198) return;
+    this.addBead(x, y);
+  }
   setPendingFromEvent(e) {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.min(96, Math.max(4, ((e.clientX - rect.left) / rect.width) * 100));
@@ -281,22 +288,22 @@ class Component extends DCLogic {
     const pvPaths = this.flowerPaths({ ...flower, stemOn });
     const pv = { ...flower, ...pvPaths, pw: stemOn ? 67 : 112 };
     const page = this.strandPaths(strands);
-    let sp = { has: false, none: true, sd: {}, thread: '', stemD: '', vb: '0 0 1 1', pw: 1, ph: 1, label: '' };
+    let sp = { has: false, none: true, sd: {}, thread: '', label: 'bead drawing area. draw in here to string beads' };
     if (strands.length) {
       const g = this.strandGeom(strands, stemOn);
       const k = Math.min(1.5, 100 / Math.max(g.w, g.h));
-      sp = { has: true, none: false, sd: page.sd, thread: page.thread, stemD: g.stemD, vb: g.vb, pw: Math.round(g.w * k), ph: Math.round(g.h * k), label: 'preview: a strung bead design of ' + strands.length + ' beads' + (stemOn ? ', on a beaded stem' : '') };
+      sp = { has: true, none: false, sd: page.sd, thread: page.thread, label: 'preview: a strung bead design of ' + strands.length + ' beads' + (stemOn ? ', on a beaded stem' : '') };
     }
     const isSigning = signing && mode !== 'emboss';
     const piece = isSigning ? this.currentPiece() : null;
     let pd = { isFlower: false, isStrand: false, x: 50, y: 80, boxW: 1, sd: {} };
     if (piece) {
-      const base = { x: pending.x, y: pending.y, boxW: piece.w + 16 };
+      const base = { x: pending.x, y: pending.y, wPct: this.r1(piece.w / 7.68) };
       if (piece.kind === 'strand') {
         const p = this.strandPaths(piece.beads);
         pd = { ...base, isStrand: true, isFlower: false, sd: p.sd, thread: p.thread, stemD: piece.stemD, vb: piece.vb };
       } else {
-        pd = { ...base, isStrand: false, isFlower: true, sd: {}, ...piece, ...this.flowerPaths(piece), x: pending.x, y: pending.y, boxW: piece.w + 16 };
+        pd = { ...base, isStrand: false, isFlower: true, sd: {}, ...piece, ...this.flowerPaths(piece), x: pending.x, y: pending.y, wPct: this.r1(piece.w / 7.68) };
       }
     }
     const seg = (selected) => ({ bg: selected ? '#2A3C24' : 'transparent', fg: selected ? '#F2E8CF' : '#2A3C24' });
@@ -324,12 +331,13 @@ class Component extends DCLogic {
       makingText: picked ? 'a photo of you making ' + picked.toLowerCase() + ' goes here' : '',
       finishedText: picked ? 'your finished ' + picked.toLowerCase() + ' goes here' : '',
       progress: strung.length === 7 ? 'you have strung all 7 beads. thanks for looking.' : 'beads strung: ' + strung.length + ' of 7. pick a loose bead to string it.',
-      cursor: mode === 'string' || embossOn ? 'crosshair' : 'auto',
+      cursor: mode !== 'string' && embossOn ? 'crosshair' : 'auto',
       ctrlOpen, embossOn, size, planted, stemOn,
       embossMode: mode === 'emboss',
       flowerMode: mode === 'flower',
       stringMode: mode === 'string',
       isSigning,
+      signSpace: isSigning ? "45vh" : "0px",
       notSigning: !signing,
       hasPending: !!piece,
       gCursor: piece ? 'crosshair' : 'auto',
@@ -386,10 +394,9 @@ class Component extends DCLogic {
         pick: () => this.setState({ beadSize: r })
       })),
       addLoop: (e) => {
-        const root = e.currentTarget.closest('[data-root]');
         this.strokeId += 1;
-        const cx = Math.round(80 + Math.random() * (root.offsetWidth - 160));
-        const cy = Math.round(80 + Math.random() * (root.offsetHeight - 160));
+        const cx = Math.round(50 + Math.random() * 192);
+        const cy = Math.round(50 + Math.random() * 100);
         const n = Math.floor((Math.PI * 2 * 40) / (beadSize * 2 + 1));
         const loop = [];
         for (let j = 0; j <= n; j++) {
@@ -403,6 +410,14 @@ class Component extends DCLogic {
         this.setState({ strands: strands.filter((st) => st[4] !== lastStroke) });
       },
       clearStrands: () => this.setState({ strands: [] }),
+      padDown: (e) => {
+        this.padDrawing = true;
+        this.strokeId += 1;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* not needed */ }
+        this.addPadBead(e);
+      },
+      padMove: (e) => { if (this.padDrawing) this.addPadBead(e); },
+      padUp: () => { this.padDrawing = false; },
       hasStringNote: !!s.stringNote,
       stringNote: s.stringNote,
       startSign: (e) => {
@@ -411,7 +426,7 @@ class Component extends DCLogic {
         this.setState({ signing: true, signError: '', planted: false, pending: { x: 50, y: 80 } });
         const g = e.currentTarget.ownerDocument.getElementById('garden');
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (g && g.scrollIntoView) g.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        if (g && g.scrollIntoView) g.scrollIntoView({ block: window.innerWidth < 820 ? 'start' : 'center', behavior: reduce ? 'auto' : 'smooth' });
       },
       cancelSign: () => this.setState({ signing: false, signError: '' }),
       gDown: (e) => {
@@ -473,7 +488,7 @@ class Component extends DCLogic {
       }),
       garden: garden.map((g, i) => {
         const mark = this.marker(i);
-        const base = { ...g, ...mark };
+        const base = { ...g, ...mark, wPct: this.r1(g.w / 7.68) };
         if (g.kind === 'strand') {
           const p = this.strandPaths(g.beads);
           return { ...base, isStrand: true, isFlower: false, sd: p.sd, thread: p.thread, label: 'a strung bead design of ' + g.beads.length + ' beads' + (g.stemOn ? ' on a beaded stem' : '') + ', made by ' + g.maker + ', marked with a ' + mark.markerName };
@@ -506,7 +521,7 @@ class Component extends DCLogic {
       },
       clearAll: () => this.setState({ stamps: [] }),
       startPress: (e) => {
-        const tool = mode === 'string' ? 'string' : embossOn ? 'emboss' : null;
+        const tool = mode !== 'string' && embossOn ? 'emboss' : null;
         if (!tool || e.target.closest('button, a, p, h1, h2, h3, input, label, .panel, .ctrl, .garden')) return;
         this.tool = tool;
         this.pressing = true;

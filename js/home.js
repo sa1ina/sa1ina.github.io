@@ -106,7 +106,7 @@ class Component extends DCLogic {
       x0 = Math.min(x0, cx - 36); x1 = Math.max(x1, cx + 36); y1 = y1 + len + 6;
     }
     const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
-    return { stemD, vb: this.r1(x0) + ' ' + this.r1(y0) + ' ' + this.r1(w) + ' ' + this.r1(h), w, h };
+    return { stemD, vb: this.r1(x0) + ' ' + this.r1(y0) + ' ' + this.r1(w) + ' ' + this.r1(h), w, h, bottom: y1 };
   }
   marker(i) {
     const shapes = [
@@ -168,6 +168,81 @@ class Component extends DCLogic {
     return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
   }
   maxBeads = 600;
+  // shape of the 7 big beads: round, faceted, heart, teardrop, star, flower, rice or cube
+  beadShape = 'rice';
+  // ---- the homepage flower: 7 petal loops of thread, one per craft, drawn in a 1000 wide box; top and H crop off the empty space above and below it ----
+  flowerGeo = { cx: 500, cy: 480, n: 7, D: 235, L: 300, W: 170, top: 40, H: 1090 };
+  buildFlowerArt(colors) {
+    const { cx, cy, n, D, L, W } = this.flowerGeo;
+    const step = (Math.PI * 2) / n;
+    const seedR = [11, 13, 10, 12, 9.5, 13.5, 11.5, 10.5];
+    const seedD = {};
+    colors.forEach((c, i) => { seedD['c' + i] = ''; });
+    let threadD = '', s = 0;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * step;
+      const ex = cx + Math.cos(a) * D, ey = cy + Math.sin(a) * D;
+      const m = 30;
+      for (let j = 0; j <= m; j++) {
+        const t = (j / m) * Math.PI * 2;
+        const lx = (L / 2) * Math.cos(t), ly = (W / 2) * Math.sin(t);
+        const x = ex + lx * Math.cos(a) - ly * Math.sin(a), y = ey + lx * Math.sin(a) + ly * Math.cos(a);
+        threadD += (j === 0 ? 'M' : 'L') + this.r1(x) + ' ' + this.r1(y);
+        // small beads along the loop, leaving the petal tip free for the big bead
+        if (j < m && j % 2 === 0 && j !== 0 && Math.hypot(x - cx, y - cy) > 100) {
+          seedD['c' + ((s * 3 + Math.floor(s / 5)) % colors.length)] += this.circlePath(this.r1(x), this.r1(y), seedR[s % seedR.length]);
+          s++;
+        }
+      }
+    }
+    // stem: like the create panel's beaded stem, scaled up
+    let stemD = '';
+    for (let y = cy + 110; y <= 1120; y += 20) stemD += this.circlePath(this.r1(cx + Math.sin(y * 0.012) * 10), y, 8);
+    stemD += this.beadLoop(cx, 1000, -0.6, 70, 120, 46, 14, 7) + this.beadLoop(cx, 1080, Math.PI + 0.6, 70, 120, 46, 14, 7);
+    let ringD = '';
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      ringD += this.circlePath(this.r1(cx + 50 * Math.cos(a)), this.r1(cy + 50 * Math.sin(a)), 14);
+    }
+    // the same ring, opened wider to sit around the "create your own here!" bead
+    let ringOpenD = '';
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      ringOpenD += this.circlePath(this.r1(cx + 62 * Math.cos(a)), this.r1(cy + 62 * Math.sin(a)), 13);
+    }
+    return { threadD, seedD, stemD, ringD, ringOpenD, centerD: this.circlePath(cx, cy, 30) };
+  }
+  // where big bead i sits, in % of the flower box: between the petals when loose, on its petal tip when strung
+  flowerSpot(i, isStrung) {
+    const { cx, cy, n, D, L, top, H } = this.flowerGeo;
+    const step = (Math.PI * 2) / n;
+    const a = -Math.PI / 2 + i * step;
+    let la = a + step / 2, r = 450;
+    if (Math.abs(Math.sin(la) - 1) < 0.01) { la = Math.PI / 2 + 0.17; r = 455; }
+    if (isStrung) { la = a; r = D + L / 2; }
+    // rot: strung beads lie along the thread at the petal tip; loose ones point out like the petal edges beside them
+    const rot = Math.round(((isStrung ? a + Math.PI / 2 : la) * 180) / Math.PI);
+    return { x: this.r1((cx + Math.cos(la) * r) / 10), y: this.r1(((cy + Math.sin(la) * r - top) / H) * 100), rot };
+  }
+  beadShapePath(name) {
+    let scallop = '';
+    for (let k = 0; k <= 5; k++) {
+      const a = -Math.PI / 2 + (k % 5) * (Math.PI * 2 / 5);
+      const x = this.r1(50 + 34 * Math.cos(a)), y = this.r1(50 + 34 * Math.sin(a));
+      scallop += k === 0 ? 'M' + x + ' ' + y : 'A21 21 0 1 1 ' + x + ' ' + y;
+    }
+    const shapes = {
+      round: ['M6 50a44 44 0 1 0 88 0a44 44 0 1 0 -88 0Z', ''],
+      faceted: ['M50 5L89 27.5L89 72.5L50 95L11 72.5L11 27.5Z', 'M50 5L50 50M89 27.5L50 50M89 72.5L50 50M50 95L50 50M11 72.5L50 50M11 27.5L50 50'],
+      heart: ['M50 90C20 70 6 52 6 34C6 18 18 8 31 8C40 8 46 13 50 20C54 13 60 8 69 8C82 8 94 18 94 34C94 52 80 70 50 90Z', ''],
+      teardrop: ['M50 4C66 30 84 46 84 64A34 34 0 0 1 16 64C16 46 34 30 50 4Z', ''],
+      star: ['M50 4L61.5 36.5L95.5 37.5L68.5 58.5L78.5 92L50 72L21.5 92L31.5 58.5L4.5 37.5L38.5 36.5Z', ''],
+      flower: [scallop + 'Z', 'M42 50a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z'],
+      rice: ['M4 50a46 28 0 1 0 92 0a46 28 0 1 0 -92 0Z', ''],
+      cube: ['M20 8H80Q92 8 92 20V80Q92 92 80 92H20Q8 92 8 80V20Q8 8 20 8Z', 'M8 8L30 30M92 8L70 30M92 92L70 70M8 92L30 70M30 30H70V70H30Z']
+    };
+    return shapes[name] || shapes.round;
+  }
   onGarden = document.body.getAttribute('data-page') === 'garden';
   async didMount() {
     if (!this.onGarden) return;
@@ -264,7 +339,7 @@ class Component extends DCLogic {
   addPadBead(e) {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.round(((e.clientX - rect.left) / rect.width) * 292);
-    const y = Math.round(((e.clientY - rect.top) / rect.height) * 200);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * (this.padH || 200));
     if (x < 2 || y < 2 || x > 290 || y > 198) return;
     this.addBead(x, y);
   }
@@ -289,13 +364,8 @@ class Component extends DCLogic {
     const sizes = [34, 42, 30, 40, 46, 32, 38];
     const colors = ['#C2266B', '#E8553D', '#F2A71B', '#EC6A9C', '#0F9D8F', '#1F6FB2', '#6D3FC0'];
     const craftColors = ['#1F6FB2', '#E8553D', '#EC6A9C', '#6D3FC0', '#F2A71B', '#0F9D8F', '#C2266B'];
-    const seedSizes = [12, 15, 10, 14, 11, 16, 13, 9];
-    const craftXs = [0, 1, 2, 3, 4, 5, 6].map((i) => 70 + i * 143);
-    const hang = [104, 122, 96, 128, 110, 100, 118];
-    const nudge = [1.4, -1.2, 1, -1.5, 1.2, -1, 1.3];
-    const wave = (x) => 110 + 34 * Math.sin(x * 0.011) + 16 * Math.sin(x * 0.027);
-    let threadD = 'M0 ' + wave(0).toFixed(1);
-    for (let x = 20; x <= 1000; x += 20) threadD += ' L' + x + ' ' + wave(x).toFixed(1);
+    const art = this.flowerArt || (this.flowerArt = this.buildFlowerArt(colors));
+    const [beadShapeD, beadFacetD] = this.beadShapePath(this.beadShape);
     const s = this.state;
     const { picked, strung, stamps, ctrlOpen, embossOn, shape, size, mode, part, planted, flower, garden, strands, beadColor, beadSize, stringMulti, signing, stemOn, pending } = s;
     const setFlower = (patch) => this.setState({ flower: { ...flower, ...patch }, planted: false });
@@ -303,12 +373,13 @@ class Component extends DCLogic {
     const pvPaths = this.flowerPaths({ ...flower, stemOn });
     const pv = { ...flower, ...pvPaths, pw: stemOn ? 67 : 112 };
     const page = this.strandPaths(strands);
-    let sp = { has: false, none: true, sd: {}, thread: '', label: 'bead drawing area. draw in here to string beads' };
+    let sp = { has: false, none: true, sd: {}, thread: '', stemD: '', padH: 200, label: 'bead drawing area. draw in here to string beads' };
     if (strands.length) {
       const g = this.strandGeom(strands, stemOn);
       const k = Math.min(1.5, 100 / Math.max(g.w, g.h));
-      sp = { has: true, none: false, sd: page.sd, thread: page.thread, label: 'preview: a strung bead design of ' + strands.length + ' beads' + (stemOn ? ', on a beaded stem' : '') };
+      sp = { has: true, none: false, sd: page.sd, thread: page.thread, stemD: g.stemD, padH: stemOn ? Math.min(320, Math.max(200, Math.ceil(g.bottom))) : 200, label: 'preview: a strung bead design of ' + strands.length + ' beads' + (stemOn ? ', on a beaded stem' : '') };
     }
+    this.padH = sp.padH; // the drawing box grows downward to fit a stem
     const isSigning = signing && mode !== 'emboss';
     const piece = isSigning ? this.currentPiece() : null;
     let pd = { isFlower: false, isStrand: false, x: 50, y: 80, boxW: 1, sd: {} };
@@ -326,28 +397,18 @@ class Component extends DCLogic {
       patternD: this.patternD || (this.patternD = this.buildPattern()),
       pressD: stamps.map((st, i) => this.stampPath(st, stamps[i - 1])).join(''),
       page, sp, pv, pd,
-      seeds: (() => {
-        const list = [];
-        let n = 0;
-        for (let x = 6; x <= 994; x += 13) {
-          if (craftXs.some((c) => Math.abs(c - x) < 24)) continue;
-          const px = seedSizes[n % seedSizes.length];
-          list.push({ x: x / 10, y: Math.round(wave(x)), size: px + 'px', offset: (-px / 2) + 'px 0 0 ' + (-px / 2) + 'px', fill: colors[(n * 3 + Math.floor(n / 5)) % colors.length] });
-          n += 1;
-        }
-        return list;
-      })(),
-      threadD,
+      art, beadShapeD, beadFacetD,
       current: picked || '',
       currentLower: picked ? picked.toLowerCase() : '',
       hasPick: !!picked,
       noPick: !picked,
       sketchText: picked ? 'your sketch of ' + picked.toLowerCase() + ' goes here' : '',
       makingText: picked ? 'a photo of you making ' + picked.toLowerCase() + ' goes here' : '',
-      finishedText: picked ? 'your finished ' + picked.toLowerCase() + ' goes here' : '',
-      progress: 'beads strung: ' + strung.length + ' of 7. pick a loose bead to string it.',
+      finishedText: picked ? 'your finished ' + picked.toLowerCase() + (picked === 'metal embossing' ? ' goes' : ' go') + ' here' : '',
+      progress: 'beads strung: ' + strung.length + ' of 7',
       allStrung: strung.length === 7,
       notAllStrung: strung.length !== 7,
+      ringD: strung.length === 7 ? art.ringOpenD : art.ringD,
       cursor: mode !== 'string' && embossOn ? 'crosshair' : 'auto',
       ctrlOpen, embossOn, size, planted, stemOn,
       embossMode: mode === 'emboss',
@@ -561,15 +622,14 @@ class Component extends DCLogic {
       },
       endPress: () => { this.pressing = false; },
       beads: names.map((name, i) => {
-        const base = 70 + i * 143;
         const isStrung = strung.includes(name);
         const selected = name === picked;
+        const p = this.flowerSpot(i, isStrung);
         return {
           name, selected,
-          aria: isStrung ? name.toLowerCase() + ', strung on the thread' : 'a loose bead, ' + (i + 1) + ' of 7. string it',
-          x: isStrung ? base / 10 : base / 10 + nudge[i],
-          y: Math.round(wave(base) + (isStrung ? 0 : hang[i])),
-          size: sizes[i] + 'px',
+          aria: isStrung ? name.toLowerCase() + ', strung on the flower' : 'a loose bead, ' + (i + 1) + ' of 7. string it',
+          x: p.x, y: p.y, rot: p.rot,
+          w: this.r1(sizes[i] / 10 * 1.8),
           fill: craftColors[i],
           ring: selected ? '0 0 0 3px #F2E8CF, 0 0 0 6px #2A3C24' : 'none',
           pick: () => this.setState({ picked: name, strung: isStrung ? strung : [...strung, name] })

@@ -15,8 +15,9 @@ This folder is your whole website. It is plain HTML, CSS and JavaScript, with no
 | `js/config.js` | your Supabase and contact form keys | once |
 | `js/home.js` | the bead thread, create panel and garden | only for the crafts list |
 | `js/garden.js`, `js/renderer.js` | behind-the-scenes code | no |
-| `supabase/setup.sql` | the garden database setup | run once |
-| `supabase/reset.sql` | ways to clear out the garden | when you want a fresh start |
+| `404.html` | the "this bead rolled away" page for broken links | rarely |
+| `../salina-setup/supabase/setup.sql` | the garden database setup (kept outside this folder so it never goes online) | run once |
+| `../salina-setup/supabase/reset.sql` | ways to clear out the garden (also kept outside this folder) | when you want a fresh start |
 | `images/` | the favicon and the embossed background | add your photos here |
 
 ---
@@ -32,7 +33,7 @@ You'll do this part yourself, because it means creating an account.
    - Choose **Public**. GitHub Pages needs a public repository on a free account.
    - Click **Create repository**.
 3. On the new repository page, click **uploading an existing file**.
-4. Open this `salina-website` folder in Finder. Select **everything inside it**: the folders `css`, `js`, `images` and `supabase`, plus all the files. Drag it all into the browser.
+4. Open this `salina-website` folder in Finder. Select **everything inside it**: the folders `css`, `js` and `images`, plus all the files. Drag it all into the browser.
    - On a Mac, press **Cmd + Shift + .** in Finder to show hidden files, so `.nojekyll` gets uploaded too.
    - Click **Commit changes**.
 5. Go to **Settings → Pages**. Under **Build and deployment**, set **Source** to *Deploy from a branch*, **Branch** to `main`, and the folder to `/ (root)`. Click **Save**.
@@ -47,7 +48,7 @@ You'll do this part yourself, because it means creating an account.
 Until you do this, the garden works but saves only on each visitor's own computer.
 
 1. Go to **supabase.com** and sign up. The free plan is enough. Create a **New project**, name it something like `salina-garden`, choose a region near you, and let it generate a database password. You won't need that password for the website.
-2. When the project is ready, open **SQL Editor → New query**. Paste in everything from `supabase/setup.sql` and click **Run**. You should see "Success".
+2. When the project is ready, open **SQL Editor → New query**. Paste in everything from `salina-setup/supabase/setup.sql` (next to this folder) and click **Run**. You should see "Success".
 3. Open **Project Settings → API** (it may be listed under *API Keys* / *Data API*). Copy two things:
    - the **Project URL**, which looks like `https://abcdefgh.supabase.co`
    - the **publishable** key (`sb_publishable_…`), or on older projects the **anon public** key
@@ -68,7 +69,7 @@ New pieces wait for you, so nothing appears on your portfolio until you've seen 
 - In Supabase, go to **Table Editor → garden_pieces**.
 - To approve a piece, set its `approved` box to `true`. It appears for everyone on the next page load.
 - To remove spam or anything you don't want, select the row and delete it.
-- **To reset the whole garden,** open `supabase/reset.sql`. It has two options: *hide everything* (you can bring pieces back later) or *delete everything* (permanent). Paste the one you want into the SQL Editor and run it.
+- **To reset the whole garden,** open `salina-setup/supabase/reset.sql` (next to this folder). It has two options: *hide everything* (you can bring pieces back later) or *delete everything* (permanent). Paste the one you want into the SQL Editor and run it.
 
 The person who planted a piece sees it in their own browser right away, with the note *"it blooms for everyone once salina waters it."*
 

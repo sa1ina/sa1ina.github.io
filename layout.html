@@ -25,25 +25,41 @@
 </nav>
 </div>
 <sc-if value="{{onHome}}" hint-placeholder-val="{{ true }}">
-<div class="stage" style="position: relative; height: 330px">
-<svg class="thread" aria-hidden="true" viewBox="0 0 1000 380" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none">
-<path d="{{threadD}}" fill="none" stroke="#2A3C24" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+<!-- the flower-shaped string: 7 petal loops (one per craft), a beaded center and stem -->
+<div class="stage" style="position: relative; width: 100%; max-width: 900px; margin: 0 auto; aspect-ratio: 1000 / 1090">
+<svg class="thread" aria-hidden="true" viewBox="0 40 1000 1090" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+<path d="{{art.threadD}}" fill="none" stroke="#2A3C24" stroke-width="3" stroke-linejoin="round"></path>
+<path d="{{art.stemD}}" fill="#698F3F" stroke="#2A3C24" stroke-width="2"></path>
+<g stroke="#2A3C24" stroke-width="2">
+<path d="{{art.seedD.c0}}" fill="#C2266B"></path>
+<path d="{{art.seedD.c1}}" fill="#E8553D"></path>
+<path d="{{art.seedD.c2}}" fill="#F2A71B"></path>
+<path d="{{art.seedD.c3}}" fill="#EC6A9C"></path>
+<path d="{{art.seedD.c4}}" fill="#0F9D8F"></path>
+<path d="{{art.seedD.c5}}" fill="#1F6FB2"></path>
+<path d="{{art.seedD.c6}}" fill="#6D3FC0"></path>
+</g>
+<path d="{{ringD}}" fill="#F2A71B" stroke="#2A3C24" stroke-width="2.5"></path>
+<path d="{{art.centerD}}" fill="#C2266B" stroke="#2A3C24" stroke-width="3"></path>
 </svg>
-<sc-for list="{{seeds}}" as="d" hint-placeholder-count="50">
-<span class="seed" aria-hidden="true" style="position: absolute; left: {{d.x}}%; top: {{d.y}}px; width: {{d.size}}; height: {{d.size}}; margin: {{d.offset}}; border-radius: 50%; box-sizing: border-box; border: 1.5px solid #2A3C24; background-color: {{d.fill}}; pointer-events: none"></span>
-</sc-for>
+<sc-if value="{{allStrung}}" hint-placeholder-val="{{ false }}">
+<a class="hub" href="garden.html" style="position: absolute; left: 50%; top: 40.4%; width: 9.6%; min-width: 60px; aspect-ratio: 1; transform: translate(-50%, -50%); box-sizing: border-box; border-radius: 50%; border: 3px solid #2A3C24; background: #C2266B; color: #F2E8CF; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0; overflow: hidden; font-weight: 700; font-size: clamp(9px, 1.25vw, 13px); line-height: 1.1; text-decoration: none"><span style="width: 76%">create your own here!</span></a>
+</sc-if>
 <sc-for list="{{beads}}" as="b" hint-placeholder-count="7">
-<div class="spot" style="position: absolute; left: {{b.x}}%; top: {{b.y}}px; width: 72px; margin: -28px 0 0 -36px">
-<button class="bead" type="button" onClick="{{b.pick}}" aria-pressed="{{b.selected}}" aria-label="{{b.aria}}" style="width: 100%; min-height: 56px; padding: 0; border: 0; background: transparent; color: #2A3C24; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center">
-<span aria-hidden="true" style="width: 56px; height: 56px; flex: none; display: flex; align-items: center; justify-content: center">
-<span class="circle" style="display: block; width: {{b.size}}; height: {{b.size}}; border-radius: 50%; box-sizing: border-box; border: 3px solid #2A3C24; background-color: {{b.fill}}; box-shadow: {{b.ring}}"></span>
-</span>
+<div class="spot" style="position: absolute; left: {{b.x}}%; top: {{b.y}}%; width: {{b.w}}%; min-width: 44px; aspect-ratio: 1; transform: translate(-50%, -50%)">
+<button class="bead" type="button" onClick="{{b.pick}}" aria-pressed="{{b.selected}}" aria-label="{{b.aria}}" style="width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: {{b.ring}}">
+<svg class="circle" aria-hidden="true" viewBox="0 0 100 100" style="width: 80%; height: 80%; overflow: visible">
+<g transform="rotate({{b.rot}} 50 50)">
+<path d="{{beadShapeD}}" fill="{{b.fill}}" stroke="#2A3C24" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="{{beadFacetD}}" fill="none" stroke="#2A3C24" stroke-width="1.2" stroke-opacity=".55" vector-effect="non-scaling-stroke"></path>
+</g>
+</svg>
 </button>
 </div>
 </sc-for>
 </div>
-<sc-if value="{{noPick}}" hint-placeholder-val="{{ true }}">
-<p style="margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; text-align: center"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" fill="#F2A71B" stroke="#2A3C24" stroke-width="2"></circle></svg>pick a loose bead to string it</p>
+<sc-if value="{{notAllStrung}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: clamp(20px, 2.4vw, 26px); text-align: center"><svg aria-hidden="true" viewBox="0 0 16 16" width="20" height="20"><circle cx="8" cy="8" r="6" fill="#F2A71B" stroke="#2A3C24" stroke-width="2"></circle></svg>pick a loose bead to string it</p>
 </sc-if>
 <section class="panel" aria-live="polite" style="display: flex; flex-direction: column; gap: 20px">
 <sc-if value="{{hasPick}}" hint-placeholder-val="{{ false }}">
@@ -70,7 +86,6 @@
 <span style="font-weight: 700">finished</span>
 </li>
 </ol>
-<a href="#" style="align-self: flex-start; font-weight: 700; padding: 10px 0">see all {{currentLower}}</a>
 </sc-if>
 </section>
 </sc-if>
@@ -214,8 +229,9 @@ create something!
 </sc-if>
 
 <sc-if value="{{stringMode}}" hint-placeholder-val="{{ false }}">
-<div onPointerDown="{{padDown}}" onPointerMove="{{padMove}}" onPointerUp="{{padUp}}" onPointerLeave="{{padUp}}" onPointerCancel="{{padUp}}" role="img" aria-label="{{sp.label}}" style="position: relative; width: 100%; aspect-ratio: 292 / 200; background: #F2E8CF; border: 2px dashed #B9AC86; border-radius: 10px; box-sizing: border-box; overflow: hidden; touch-action: none; cursor: crosshair">
-<svg aria-hidden="true" viewBox="0 0 292 200" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+<div onPointerDown="{{padDown}}" onPointerMove="{{padMove}}" onPointerUp="{{padUp}}" onPointerLeave="{{padUp}}" onPointerCancel="{{padUp}}" role="img" aria-label="{{sp.label}}" style="position: relative; width: 100%; aspect-ratio: 292 / {{sp.padH}}; background: #F2E8CF; border: 2px dashed #B9AC86; border-radius: 10px; box-sizing: border-box; overflow: hidden; touch-action: none; cursor: crosshair">
+<svg aria-hidden="true" viewBox="0 0 292 {{sp.padH}}" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+<path d="{{sp.stemD}}" fill="#698F3F" stroke="#2A3C24" stroke-width="1.2"></path>
 <path d="{{sp.thread}}" fill="none" stroke="#2A3C24" stroke-width="1.5"></path>
 <g stroke="#2A3C24" stroke-width="1.2">
 <path d="{{sp.sd.c0}}" fill="#C2266B"></path>

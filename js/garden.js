@@ -30,7 +30,7 @@
   window.gardenStore = {
     connected: connected,
 
-    // approved pieces everyone can see, oldest first
+    // pieces everyone can see, oldest first. unticking approved in supabase hides one
     loadShared: function () {
       if (!connected) return Promise.resolve([]);
       var url = base + '/rest/v1/garden_pieces?select=id,kind,piece,x,y,maker,site&approved=is.true&order=created_at.desc&limit=60';
@@ -55,7 +55,7 @@
       });
     },
 
-    // pieces this visitor planted that are still waiting for approval
+    // pieces this visitor planted that the shared garden isn't showing yet
     loadMine: function () {
       var cutoff = Date.now() - KEEP_DAYS * 864e5;
       return readMine().filter(function (m) { return m && m.at > cutoff && m.row; }).map(function (m) { return m.row; });

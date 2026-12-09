@@ -63,18 +63,16 @@ Until you do this, the garden works but saves only on each visitor's own compute
    This key is designed to be public. **Never** paste the **secret** or **service_role** key anywhere on the site.
 5. Upload the changed `config.js` to GitHub, putting it back in the `js` folder.
 
-### Approving garden pieces
+### Looking after garden pieces
 
-New pieces wait for you, so nothing appears on your portfolio until you've seen it.
+New pieces show for everyone right away, so check the garden now and then for spam.
 
 - In Supabase, go to **Table Editor → garden_pieces**.
-- To approve a piece, set its `approved` box to `true`. It appears for everyone on the next page load.
-- To remove spam or anything you don't want, select the row and delete it.
+- To hide a piece, set its `approved` box to `false`. To remove it for good, select the row and delete it.
 - **To reset the whole garden,** open `salina-setup/supabase/reset.sql` (next to this folder). It has two options: *hide everything* (you can bring pieces back later) or *delete everything* (permanent). Paste the one you want into the SQL Editor and run it.
+- **To go back to approving pieces first,** use the lines at the bottom of `salina-setup/supabase/instant-garden.sql`.
 
-The person who planted a piece sees it in their own browser right away, with the note *"it blooms for everyone once salina waters it."*
-
-Visitors can only *add* pieces. They can't edit, approve or delete anything. The database also rejects names over 40 characters, links that don't start with http(s), and oversized designs.
+Visitors can only *add* pieces. They can't edit, hide or delete anything. The database also rejects names over 40 characters, links that don't start with http(s), and oversized designs.
 
 ---
 

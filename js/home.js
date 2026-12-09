@@ -710,7 +710,8 @@ class Component extends DCLogic {
         this.setState({ saving: true, signError: '' });
         let note;
         try {
-          note = (await gardenStore.plant(row)) ? 'planted! it blooms for everyone once salina waters it.' : 'planted! (the shared garden is not connected yet, so only you can see this one.)';
+          await gardenStore.plant(row);
+          note = 'planted!';
         } catch (e) {
           console.warn('could not plant', e);
           this.setState({ saving: false, signError: "the garden couldn't take it just now. try again in a moment" });

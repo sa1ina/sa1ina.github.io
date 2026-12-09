@@ -21,11 +21,17 @@
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
 <h1 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 1; font-size: clamp(44px, 6vw, 76px); line-height: 1.05; color: #7D6B91"><a href="index.html" style="color: inherit; text-decoration: none">salina</a></h1>
 <nav aria-label="main" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; font-size: 18px">
-<a href="why.html" aria-label="why: about me" style="padding: 8px 0">why</a><a href="words.html" aria-label="words: blog" style="padding: 8px 0">words</a><a href="https://salinamakesthings.etsy.com" target="_blank" rel="noopener" aria-label="buy: my etsy shop, opens in a new tab" style="padding: 8px 0">buy</a><a href="me.html" aria-label="me: contact" style="padding: 8px 0">me</a>
+<a href="why.html" aria-label="me!: about me" style="padding: 8px 0">me!</a><a href="art.html" aria-label="art: all of my art" style="padding: 8px 0">art</a><a href="https://salinamakesthings.etsy.com" target="_blank" rel="noopener" aria-label="buy: my etsy shop, opens in a new tab" style="padding: 8px 0">buy</a><a href="mailto:salinassree@gmail.com" aria-label="contact: email salina" style="padding: 8px 0">contact</a>
 </nav>
 </div>
 <sc-if value="{{onHome}}" hint-placeholder-val="{{ true }}">
 <!-- the flower-shaped string: 7 petal loops (one per craft), a beaded center and stem -->
+<div class="bloom-wrap">
+<div class="minis">
+<sc-for list="{{minisL}}" as="fl" hint-placeholder-count="0">
+<a class="mini" href="{{fl.href}}" aria-label="see {{fl.name}}"><svg aria-hidden="true" viewBox="0 0 120 120"><path d="{{fl.petalD}}" fill="{{fl.fill}}" stroke="#2A3C24" stroke-width="1.2"></path><path d="{{fl.centerD}}" fill="{{fl.center}}" stroke="#2A3C24" stroke-width="1.5"></path></svg><span>{{fl.name}}</span></a>
+</sc-for>
+</div>
 <div class="stage" style="position: relative; width: 100%; max-width: 900px; margin: 0 auto; aspect-ratio: 1000 / 1090">
 <svg class="thread" aria-hidden="true" viewBox="0 40 1000 1090" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
 <path d="{{art.threadD}}" fill="none" stroke="#2A3C24" stroke-width="3" stroke-linejoin="round"></path>
@@ -43,7 +49,7 @@
 <path d="{{art.centerD}}" fill="#C2266B" stroke="#2A3C24" stroke-width="3"></path>
 </svg>
 <sc-if value="{{allStrung}}" hint-placeholder-val="{{ false }}">
-<a class="hub" href="garden.html" style="position: absolute; left: 50%; top: 40.4%; width: 9.6%; min-width: 60px; aspect-ratio: 1; transform: translate(-50%, -50%); box-sizing: border-box; border-radius: 50%; border: 3px solid #2A3C24; background: #C2266B; color: #F2E8CF; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0; overflow: hidden; font-weight: 700; font-size: clamp(9px, 1.25vw, 13px); line-height: 1.1; text-decoration: none"><span style="width: 76%">create your own here!</span></a>
+<a class="hub" href="garden.html" style="position: absolute; left: 50%; top: 40.4%; width: 11%; min-width: 66px; aspect-ratio: 1; transform: translate(-50%, -50%); box-sizing: border-box; border-radius: 50%; border: 3px solid #2A3C24; background: #C2266B; color: #F2E8CF; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0; overflow: hidden; font-weight: 700; font-size: clamp(11px, 1.5cqw, 14px); line-height: 1.1; text-decoration: none"><span>create<br>your own<br>here!</span></a>
 </sc-if>
 <sc-for list="{{beads}}" as="b" hint-placeholder-count="7">
 <div class="spot" style="position: absolute; left: {{b.x}}%; top: {{b.y}}%; width: {{b.w}}%; min-width: 44px; aspect-ratio: 1; transform: translate(-50%, -50%)">
@@ -58,36 +64,15 @@
 </div>
 </sc-for>
 </div>
+<div class="minis">
+<sc-for list="{{minisR}}" as="fl" hint-placeholder-count="0">
+<a class="mini" href="{{fl.href}}" aria-label="see {{fl.name}}"><svg aria-hidden="true" viewBox="0 0 120 120"><path d="{{fl.petalD}}" fill="{{fl.fill}}" stroke="#2A3C24" stroke-width="1.2"></path><path d="{{fl.centerD}}" fill="{{fl.center}}" stroke="#2A3C24" stroke-width="1.5"></path></svg><span>{{fl.name}}</span></a>
+</sc-for>
+</div>
+</div>
 <sc-if value="{{notAllStrung}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: clamp(20px, 2.4vw, 26px); text-align: center"><svg aria-hidden="true" viewBox="0 0 16 16" width="20" height="20"><circle cx="8" cy="8" r="6" fill="#F2A71B" stroke="#2A3C24" stroke-width="2"></circle></svg>pick a loose bead to string it</p>
 </sc-if>
-<section class="panel" aria-live="polite" style="display: flex; flex-direction: column; gap: 20px">
-<sc-if value="{{hasPick}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 32px">
-<div style="min-width: 0">
-<h2 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(32px, 4vw, 52px); line-height: 1.1; color: #7D6B91">{{current}}</h2>
-<p style="margin: 4px 0 0">[a line or two about this craft, in your words]</p>
-</div>
-<p style="margin: 0; font-size: 18px"><sc-if value="{{allStrung}}" hint-placeholder-val="{{ false }}">you strung all the beads! <a href="garden.html" style="font-weight: 700">create your own here</a></sc-if><sc-if value="{{notAllStrung}}" hint-placeholder-val="{{ true }}">{{progress}}</sc-if></p>
-</div>
-<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 24px 40px">
-<li style="position: relative; flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-<div style="min-height: 270px; border: 3px solid #2A3C24; border-radius: 18px; background: #FBF7EA; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; font-weight: 700">{{sketchText}}</div>
-<span style="font-weight: 700">sketch</span>
-<svg class="link" aria-hidden="true" viewBox="0 0 40 24" width="40" height="24" style="position: absolute; right: -40px; top: 123px"><path d="M2 12h30M26 5l8 7-8 7" fill="none" stroke="#2A3C24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="14" cy="12" r="6" fill="#F2A71B" stroke="#2A3C24" stroke-width="2"></circle></svg>
-</li>
-<li style="position: relative; flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-<div style="min-height: 270px; border: 3px solid #2A3C24; border-radius: 18px; background: #FBF7EA; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; font-weight: 700">{{makingText}}</div>
-<span style="font-weight: 700">making</span>
-<svg class="link" aria-hidden="true" viewBox="0 0 40 24" width="40" height="24" style="position: absolute; right: -40px; top: 123px"><path d="M2 12h30M26 5l8 7-8 7" fill="none" stroke="#2A3C24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="14" cy="12" r="6" fill="#0F9D8F" stroke="#2A3C24" stroke-width="2"></circle></svg>
-</li>
-<li style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-<div style="min-height: 270px; border: 3px solid #2A3C24; border-radius: 18px; background: #7D6B91; color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; font-weight: 700">{{finishedText}}</div>
-<span style="font-weight: 700">finished</span>
-</li>
-</ol>
-</sc-if>
-</section>
 </sc-if>
 <sc-if value="{{onGarden}}" hint-placeholder-val="{{ false }}">
 <section id="garden" class="garden" aria-labelledby="garden-h" style="display: flex; flex-direction: column; gap: 12px; padding-top: 24px">

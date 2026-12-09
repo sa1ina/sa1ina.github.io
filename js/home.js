@@ -46,13 +46,15 @@ class Component extends DCLogic {
       return null;
     }
   }
-  beadLoop(cx, cy, a, dist, L, W, m, r) {
+  beadLoop(cx, cy, a, dist, L, W, m, r, clear = 0) {
     let d = '';
     const ex = cx + Math.cos(a) * dist, ey = cy + Math.sin(a) * dist;
     for (let j = 0; j < m; j++) {
       const t = (j / m) * Math.PI * 2;
       const lx = (L / 2) * Math.cos(t), ly = (W / 2) * Math.sin(t);
-      d += this.circlePath(this.r1(ex + lx * Math.cos(a) - ly * Math.sin(a)), this.r1(ey + lx * Math.sin(a) + ly * Math.cos(a)), r);
+      const x = ex + lx * Math.cos(a) - ly * Math.sin(a), y = ey + lx * Math.sin(a) + ly * Math.cos(a);
+      if (clear && Math.hypot(x - cx, y - cy) < clear) continue; // keep the middle of the flower uncrowded
+      d += this.circlePath(this.r1(x), this.r1(y), r);
     }
     return d;
   }
@@ -68,13 +70,13 @@ class Component extends DCLogic {
     let petalD = '', innerD = '';
     for (let k = 0; k < n; k++) {
       const a = -Math.PI / 2 + (k / n) * Math.PI * 2;
-      petalD += this.beadLoop(cx, cy, a, 30, 48, n > 6 ? 20 : 24, 16, 3.4);
-      if (f.innerOn) innerD += this.beadLoop(cx, cy, a, 26, 26, 10, 9, 2.8);
+      petalD += this.beadLoop(cx, cy, a, 31, 48, n > 6 ? 20 : 26, 14, 3, 19);
+      if (f.innerOn) innerD += this.beadLoop(cx, cy, a, 31, 20, 7, 6, 2);
     }
-    let centerD = this.circlePath(cx, cy, 7);
-    for (let k = 0; k < 7; k++) {
-      const a = (k / 7) * Math.PI * 2;
-      centerD += this.circlePath(this.r1(cx + 11 * Math.cos(a)), this.r1(cy + 11 * Math.sin(a)), 3.6);
+    let centerD = this.circlePath(cx, cy, 5.5);
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2;
+      centerD += this.circlePath(this.r1(cx + 10 * Math.cos(a)), this.r1(cy + 10 * Math.sin(a)), 2.8);
     }
     const stem = f.stemOn !== false;
     return { petalD, innerD, centerD, stemD: stem ? this.stemBeads(60, 96, 98) : '', fvb: stem ? '0 0 120 200' : '0 0 120 120' };
@@ -208,7 +210,7 @@ class Component extends DCLogic {
     let ringOpenD = '';
     for (let k = 0; k < 12; k++) {
       const a = (k / 12) * Math.PI * 2;
-      ringOpenD += this.circlePath(this.r1(cx + 62 * Math.cos(a)), this.r1(cy + 62 * Math.sin(a)), 13);
+      ringOpenD += this.circlePath(this.r1(cx + 68 * Math.cos(a)), this.r1(cy + 68 * Math.sin(a)), 13);
     }
     return { threadD, seedD, stemD, ringD, ringOpenD, centerD: this.circlePath(cx, cy, 30) };
   }
@@ -277,7 +279,7 @@ class Component extends DCLogic {
   }
   state = {
     plantedNote: '', saving: false,
-    picked: null, strung: [], stamps: [], ctrlOpen: false, embossOn: true, shape: 'Freestyle', size: 5,
+    strung: [], stamps: [], ctrlOpen: false, embossOn: true, shape: 'Freestyle', size: 5,
     mode: 'flower', part: 'petal', planted: false,
     strands: [], beadColor: '#1F6FB2', beadSize: 6, stringMulti: false, stringNote: '', stemOn: false,
     signing: false, pending: { x: 50, y: 80 }, makerName: '', makerSite: '', signError: '',
@@ -367,7 +369,7 @@ class Component extends DCLogic {
     const art = this.flowerArt || (this.flowerArt = this.buildFlowerArt(colors));
     const [beadShapeD, beadFacetD] = this.beadShapePath(this.beadShape);
     const s = this.state;
-    const { picked, strung, stamps, ctrlOpen, embossOn, shape, size, mode, part, planted, flower, garden, strands, beadColor, beadSize, stringMulti, signing, stemOn, pending } = s;
+    const { strung, stamps, ctrlOpen, embossOn, shape, size, mode, part, planted, flower, garden, strands, beadColor, beadSize, stringMulti, signing, stemOn, pending } = s;
     const setFlower = (patch) => this.setState({ flower: { ...flower, ...patch }, planted: false });
     const partNames = { petal: 'petals', inner: 'inner loops', center: 'center' };
     const pvPaths = this.flowerPaths({ ...flower, stemOn });
@@ -392,20 +394,20 @@ class Component extends DCLogic {
         pd = { ...base, isStrand: false, isFlower: true, sd: {}, ...piece, ...this.flowerPaths(piece), x: pending.x, y: pending.y, wPct: this.r1(piece.w / 7.68) };
       }
     }
+    // a mini flower for every strung bead, each linking to that craft on the art page
+    const miniBase = this.miniBase || (this.miniBase = this.flowerPaths({ count: 5, innerOn: false, stemOn: false }));
+    const minis = names.map((name, i) => {
+      const slug = name.replace(/ /g, '-');
+      return { i, name, href: 'art.html#' + slug, petalD: miniBase.petalD, centerD: miniBase.centerD, fill: craftColors[i], center: craftColors[i] === '#F2A71B' ? '#C2266B' : '#F2A71B' };
+    }).filter((m) => strung.includes(m.name));
     const seg = (selected) => ({ bg: selected ? '#2A3C24' : 'transparent', fg: selected ? '#F2E8CF' : '#2A3C24' });
     return {
       patternD: this.patternD || (this.patternD = this.buildPattern()),
       pressD: stamps.map((st, i) => this.stampPath(st, stamps[i - 1])).join(''),
       page, sp, pv, pd,
       art, beadShapeD, beadFacetD,
-      current: picked || '',
-      currentLower: picked ? picked.toLowerCase() : '',
-      hasPick: !!picked,
-      noPick: !picked,
-      sketchText: picked ? 'your sketch of ' + picked.toLowerCase() + ' goes here' : '',
-      makingText: picked ? 'a photo of you making ' + picked.toLowerCase() + ' goes here' : '',
-      finishedText: picked ? 'your finished ' + picked.toLowerCase() + (picked === 'metal embossing' ? ' goes' : ' go') + ' here' : '',
-      progress: 'beads strung: ' + strung.length + ' of 7',
+      minisL: minis.filter((m) => m.i % 2 === 0),
+      minisR: minis.filter((m) => m.i % 2 === 1),
       allStrung: strung.length === 7,
       notAllStrung: strung.length !== 7,
       ringD: strung.length === 7 ? art.ringOpenD : art.ringD,
@@ -623,16 +625,15 @@ class Component extends DCLogic {
       endPress: () => { this.pressing = false; },
       beads: names.map((name, i) => {
         const isStrung = strung.includes(name);
-        const selected = name === picked;
         const p = this.flowerSpot(i, isStrung);
         return {
-          name, selected,
+          name, selected: isStrung,
           aria: isStrung ? name.toLowerCase() + ', strung on the flower' : 'a loose bead, ' + (i + 1) + ' of 7. string it',
           x: p.x, y: p.y, rot: p.rot,
           w: this.r1(sizes[i] / 10 * 1.8),
           fill: craftColors[i],
-          ring: selected ? '0 0 0 3px #F2E8CF, 0 0 0 6px #2A3C24' : 'none',
-          pick: () => this.setState({ picked: name, strung: isStrung ? strung : [...strung, name] })
+          ring: 'none',
+          pick: () => { if (!isStrung) this.setState({ strung: [...strung, name] }); }
         };
       })
     };

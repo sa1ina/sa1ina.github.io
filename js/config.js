@@ -11,8 +11,5 @@
 */
 window.SALINA_CONFIG = {
   supabaseUrl: 'https://udtvrkdpewfmakqhblif.supabase.co',
-  supabaseKey: 'sb_publishable_vK845oznyUXrAk4KTcSZYg_MsgsLlKW',
-
-  // contactKey: your Web3Forms access key, so the "me" pop-up can email you.
-  contactKey: 'efb3829b-ebe1-4497-bbe5-67a3c9524435'
+  supabaseKey: 'sb_publishable_vK845oznyUXrAk4KTcSZYg_MsgsLlKW'
 };

@@ -1,4 +1,4 @@
-/* pages.css — shared look for the why, words, buy and me pages. */
+/* pages.css — shared look for the me! and art pages. */
 body {
   margin: 0;
   background: #F2E8CF url("../images/emboss-tile.svg") repeat top center;
@@ -42,7 +42,7 @@ main {
   border-radius: 18px;
 }
 @media (max-width: 800px) { main { margin: 16px 16px 48px; } }
-h1, h2 { font-family: 'Young Serif', serif; font-weight: 400; color: #7D6B91; line-height: 1.1; }
+h1, h2, h3 { font-family: 'Young Serif', serif; font-weight: 400; color: #7D6B91; line-height: 1.1; text-align: center; }
 h1 { margin: 0 0 16px; font-size: clamp(32px, 4vw, 52px); }
 h2 { margin: 32px 0 8px; font-size: 28px; }
 p { margin: 0 0 16px; }
@@ -66,3 +66,12 @@ p { margin: 0 0 16px; }
 .button:hover { background: #698F3F; color: #141E11; }
 
 .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #2A3C24; vertical-align: -1px; margin-right: 8px; }
+
+/* art.html: all the art on one page, one section per craft */
+.art-page main { max-width: 1080px; }
+.art-page section { scroll-margin-top: 16px; }
+.art-page section > p { text-align: center; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.steps li { display: flex; flex-direction: column; gap: 8px; text-align: center; font-weight: 700; }
+.slot { min-height: 220px; box-sizing: border-box; padding: 20px; display: flex; align-items: center; justify-content: center; border: 3px solid #2A3C24; border-radius: 18px; background: #F2E8CF; }
+.slot.done { background: #7D6B91; color: #fff; }

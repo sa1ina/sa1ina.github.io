@@ -109,7 +109,7 @@
     var i, a;
     var oldAttrs = Array.prototype.slice.call(oldEl.attributes);
     for (i = 0; i < oldAttrs.length; i++) {
-      if (!newEl.hasAttribute(oldAttrs[i].name)) oldEl.removeAttribute(oldAttrs[i].name);
+      if (!newEl.hasAttribute(oldAttrs[i].name) && !(oldEl.tagName === 'DETAILS' && oldAttrs[i].name === 'open')) oldEl.removeAttribute(oldAttrs[i].name); // a menu stays open when the page redraws
     }
     for (i = 0; i < newEl.attributes.length; i++) {
       a = newEl.attributes[i];

@@ -2,24 +2,27 @@
 body {
   margin: 0;
   background: #F2E8CF url("../images/emboss-tile.svg") repeat top center;
-  color: #2A3C24;
+  color: #2F5D3A;
   font-family: 'Lora', serif;
   font-size: 20px;
   line-height: 1.5;
 }
 a { color: inherit; text-underline-offset: 5px; }
 a:hover { text-decoration-thickness: 3px; }
-a:focus-visible, button:focus-visible { outline: 1.5px dashed #2A3C24; outline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 1.5px dashed #2F5D3A; outline-offset: 3px; }
 
 .top {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  column-gap: clamp(12px, 5vw, 28px);
   padding: 28px 20px 8px;
   text-align: center;
 }
 .name {
+  grid-column: 2;
   font-family: 'Fraunces', serif;
   font-weight: 500;
   font-variation-settings: 'SOFT' 100, 'WONK' 1;
@@ -28,9 +31,23 @@ a:focus-visible, button:focus-visible { outline: 1.5px dashed #2A3C24; outline-o
   color: #7D6B91;
   text-decoration: none;
 }
-.top nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; font-size: 18px; }
-.top nav a { padding: 8px 0; }
-.top nav a[aria-current="page"] { text-decoration-thickness: 3px; font-weight: 700; }
+/* the collapsible menu, pinned to the bottom left of the screen. it slides open to the right and collapses back into the button. */
+.menu{position:fixed;left:20px;bottom:20px;z-index:10}
+.menu summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;box-sizing:border-box;border:2px solid #2F5D3A;border-radius:999px;background:#FBF7EA;color:#2F5D3A;font-size:16px;font-weight:700;line-height:1;list-style:none;cursor:pointer;user-select:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .18s ease-out}
+.menu[open] summary svg{transform:rotate(90deg)}
+.menu.closing summary svg{transform:rotate(-90deg)}
+.menu summary:focus-visible{outline:1.5px dashed #2F5D3A;outline-offset:3px}
+.menu-list{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:row;align-items:center;min-height:44px;box-sizing:border-box;padding:2px 4px;box-sizing:border-box;border:2px solid #2F5D3A;border-radius:999px;background:#FBF7EA;color:#2F5D3A;font-size:15px;line-height:1.25;white-space:nowrap;animation:menuopen .18s ease-out}
+.menu.closing .menu-list{animation:menuclose .18s ease-in forwards}
+.menu-list a{display:block;padding:5px 9px;border-radius:999px;text-decoration:none}
+@media (max-width: 374px){.menu-list{font-size:14px}.menu-list a{padding:5px 6px}}
+.menu-list a:hover{background:#F2E8CF}
+.menu-list a[aria-current="page"]{font-weight:700}
+@keyframes menuopen{from{opacity:0;clip-path:inset(-4px 100% -4px -4px)}to{opacity:1;clip-path:inset(-4px -4px -4px -4px)}}
+@keyframes menuclose{from{opacity:1;clip-path:inset(-4px -4px -4px -4px)}to{opacity:0;clip-path:inset(-4px 100% -4px -4px)}}
+@media (prefers-reduced-motion: reduce){.menu summary svg{transition:none}.menu-list,.menu.closing .menu-list{animation:none}}
 
 main {
   max-width: 760px;
@@ -38,7 +55,7 @@ main {
   padding: 32px clamp(20px, 5vw, 48px);
   box-sizing: border-box;
   background: #FBF7EA;
-  border: 3px solid #2A3C24;
+  border: 3px solid #2F5D3A;
   border-radius: 18px;
 }
 @media (max-width: 800px) { main { margin: 16px 16px 48px; } }
@@ -46,7 +63,7 @@ h1, h2, h3 { font-family: 'Young Serif', serif; font-weight: 400; color: #7D6B91
 h1 { margin: 0 0 16px; font-size: clamp(32px, 4vw, 52px); }
 h2 { margin: 32px 0 8px; font-size: 28px; }
 p { margin: 0 0 16px; }
-.soon { color: #5b5466; font-style: italic; }
+.soon { color: #2F5D3A; font-style: italic; }
 
 .button {
   display: inline-flex;
@@ -54,18 +71,18 @@ p { margin: 0 0 16px; }
   gap: 10px;
   min-height: 48px;
   padding: 0 20px;
-  border: 2px solid #2A3C24;
+  border: 2px solid #2F5D3A;
   border-radius: 10px;
-  background: #2A3C24;
+  background: #2F5D3A;
   color: #F2E8CF;
   font: inherit;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }
-.button:hover { background: #698F3F; color: #141E11; }
+.button:hover { background: #698F3F; color: #2F5D3A; }
 
-.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #2A3C24; vertical-align: -1px; margin-right: 8px; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #2F5D3A; vertical-align: -1px; margin-right: 8px; }
 
 /* art.html: all the art on one page, one section per craft */
 .art-page main { max-width: 1080px; }
@@ -73,5 +90,5 @@ p { margin: 0 0 16px; }
 .art-page section > p { text-align: center; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
 .steps li { display: flex; flex-direction: column; gap: 8px; text-align: center; font-weight: 700; }
-.slot { min-height: 220px; box-sizing: border-box; padding: 20px; display: flex; align-items: center; justify-content: center; border: 3px solid #2A3C24; border-radius: 18px; background: #F2E8CF; }
+.slot { min-height: 220px; box-sizing: border-box; padding: 20px; display: flex; align-items: center; justify-content: center; border: 3px solid #2F5D3A; border-radius: 18px; background: #F2E8CF; }
 .slot.done { background: #7D6B91; color: #fff; }

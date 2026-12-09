@@ -1,7 +1,7 @@
 /* home.css — styles for the homepage (most styling sits inline in index.html). */
 body{margin:0}
 a{color:inherit;text-underline-offset:5px}a:hover{text-decoration-thickness:3px}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:1.5px dashed #2A3C24;outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:1.5px dashed #2F5D3A;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .spot{transition:top .45s ease-out,left .45s ease-out}
 .circle{transition:transform .15s ease-out}
@@ -13,12 +13,45 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:1.5px dashed #2
 @media (max-width: 820px){.ctrl [data-signing="true"]{max-height:44vh!important}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .hub{animation:fadein .3s ease-out}
-.hub:focus-visible{outline:3px solid #2A3C24;outline-offset:4px}
+.hub:focus-visible{outline:3px solid #2F5D3A;outline-offset:4px}
 @media (prefers-reduced-motion: reduce){.hub{animation:none}}
 h1,h2,h3{text-align:center}
+/* czech glass seed beads: the layers of light on each bead (the shapes are worked out in js/home.js) */
+.gs{fill:#2F5D3A;opacity:.28}
+.gr1{fill:#2F5D3A;fill-rule:evenodd;opacity:.34}
+.gr2{fill:#2F5D3A;fill-rule:evenodd;opacity:.2}
+.gg{fill:#fff;opacity:.2}
+.gh{fill:#fff;opacity:.92}
+.ghole{fill:#2F5D3A;opacity:.45}
+.hub{box-shadow:1px 2px 3px rgba(47,93,58,.35)}
+.hub span{position:relative}
+.topbar{position:relative;z-index:20;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:clamp(12px,5vw,28px)}
+/* the collapsible menu, pinned to the bottom left of the screen. it slides open to the right and collapses back into the button. */
+.menu{position:fixed;left:20px;bottom:20px;z-index:10}
+.menu summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;box-sizing:border-box;border:2px solid #2F5D3A;border-radius:999px;background:#FBF7EA;color:#2F5D3A;font-size:16px;font-weight:700;line-height:1;list-style:none;cursor:pointer;user-select:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .18s ease-out}
+.menu[open] summary svg{transform:rotate(90deg)}
+.menu.closing summary svg{transform:rotate(-90deg)}
+.menu summary:focus-visible{outline:1.5px dashed #2F5D3A;outline-offset:3px}
+.menu-list{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:row;align-items:center;min-height:44px;box-sizing:border-box;padding:2px 4px;box-sizing:border-box;border:2px solid #2F5D3A;border-radius:999px;background:#FBF7EA;color:#2F5D3A;font-size:15px;line-height:1.25;white-space:nowrap;animation:menuopen .18s ease-out}
+.menu.closing .menu-list{animation:menuclose .18s ease-in forwards}
+.menu-list a{display:block;padding:5px 9px;border-radius:999px;text-decoration:none}
+@media (max-width: 374px){.menu-list{font-size:14px}.menu-list a{padding:5px 6px}}
+.menu-list a:hover{background:#F2E8CF}
+.menu-list a[aria-current="page"]{font-weight:700}
+@keyframes menuopen{from{opacity:0;clip-path:inset(-4px 100% -4px -4px)}to{opacity:1;clip-path:inset(-4px -4px -4px -4px)}}
+@keyframes menuclose{from{opacity:1;clip-path:inset(-4px -4px -4px -4px)}to{opacity:0;clip-path:inset(-4px 100% -4px -4px)}}
+@media (prefers-reduced-motion: reduce){.menu summary svg{transition:none}.menu-list,.menu.closing .menu-list{animation:none}}
+.hint{margin:0;display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(20px,2.4vw,26px);text-align:center}
+.hint svg{width:34px;height:34px}
+@media (max-width: 560px){.hint{gap:6px;font-size:min(20px,5.1vw);white-space:nowrap}.hint svg{width:26px;height:26px}}
+.ctrl>button{transition:opacity .15s ease-out}
+/* on phones the open menu needs the create button's spot, so that button steps aside while it is open */
+@media (max-width: 560px){body:has(.menu[open]:not(.closing)) .ctrl>button{opacity:0;pointer-events:none}}
 /* the flower shrinks to fit the screen height, so the homepage needs no scrolling */
 [data-root]{min-height:100svh!important}
-.bloom-wrap{--sw:min(900px,max(300px,calc((100svh - 290px)*1000/1090)),calc(100vw - 290px));--side:calc((100vw - var(--sw))/2);display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
+.bloom-wrap{--sw:min(900px,max(300px,calc((100svh - 255px)*1000/1090)),calc(100vw - 290px));--side:calc((100vw - var(--sw))/2);display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
 .stage{flex:0 0 auto;width:var(--sw)!important;min-width:0;container-type:inline-size;max-width:none!important;margin:0!important}
 /* the mini flowers scatter over the empty space on both sides of the main flower */
 .minis{display:contents}
@@ -26,12 +59,11 @@ h1,h2,h3{text-align:center}
 .minis.right .mini{left:auto;right:calc(5px + (var(--side) - 135px)*var(--fx))}
 .mini svg{width:calc(var(--s)*1px);height:calc(var(--s)*1px);transform:rotate(var(--r))}
 /* on small flowers the create bead would cover this ring, so it is left out */
-@container (max-width: 459px){.ring-open{display:none}}
 .mini:hover span{text-decoration:underline}
 @media (prefers-reduced-motion: reduce){.mini{animation:none}}
 @media (max-width: 820px){
 .bloom-wrap{flex-wrap:wrap;gap:4px}
-.stage{flex:0 0 auto;order:1;width:min(calc(100% + 24px),max(300px,calc((100svh - 285px)*1000/1090)))!important;max-width:none!important}
+.stage{flex:0 0 auto;order:1;width:min(calc(100% + 24px),max(300px,calc((100svh - 250px)*1000/1090)))!important;max-width:none!important}
 .minis{display:contents}
 .mini,.minis.right .mini{position:static;order:2;width:calc(25% - 4px);font-size:12px;transform:translateY(calc(var(--py)*1px))}
 .mini svg{width:calc(var(--s)*.62px);height:calc(var(--s)*.62px)}

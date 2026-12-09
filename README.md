@@ -10,10 +10,11 @@ This folder is your whole website. It is plain HTML, CSS and JavaScript, with no
 | `layout.html` | the layout and words for both of those pages | sometimes |
 | `why.html` | the me! page: about you and your socials (buy goes to Etsy, contact opens an email draft) | yes, often |
 | `art.html` | all the art on one page, one section per craft | yes, often |
-| `css/pages.css` | the look of the four menu pages | rarely |
+| `css/pages.css` | the look of the me! and art pages | rarely |
 | `css/home.css` | a few homepage styles | rarely |
 | `js/config.js` | your Supabase keys | once |
 | `js/home.js` | the bead thread, create panel and garden | only for the crafts list |
+| `js/menu.js` | closes the collapsible menu when you click away or press escape | no |
 | `js/garden.js`, `js/renderer.js` | behind-the-scenes code | no |
 | `404.html` | the "this bead rolled away" page for broken links | rarely |
 | `../salina-setup/supabase/setup.sql` | the garden database setup (kept outside this folder so it never goes online) | run once |

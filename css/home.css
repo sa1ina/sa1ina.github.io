@@ -57,7 +57,7 @@ h1,h2,h3{text-align:center}
 .minis{display:contents}
 .mini{position:fixed;left:calc(5px + (var(--side) - 135px)*var(--fx));top:calc(20px + (100svh - 150px)*var(--fy));width:130px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;font-size:15px;line-height:1.15;text-align:center;text-decoration:none;animation:fadein .3s ease-out}
 .minis.right .mini{left:auto;right:calc(5px + (var(--side) - 135px)*var(--fx))}
-.mini svg{width:calc(var(--s)*1px);height:calc(var(--s)*1px);transform:rotate(var(--r))}
+.mini svg{width:calc(var(--s)*1px);height:calc(var(--s)*1px)}
 /* on small flowers the create bead would cover this ring, so it is left out */
 .mini:hover span{text-decoration:underline}
 @media (prefers-reduced-motion: reduce){.mini{animation:none}}

@@ -45,17 +45,16 @@ class Component extends DCLogic {
     this.glossCache.set(key, out);
     return out;
   }
+  // the embossed background: rows of salina's hibiscus, each turned a different way
   buildPattern() {
     let d = '';
     for (let row = 0; row < 6; row++) {
       for (let col = 0; col < 6; col++) {
-        const cx = 70 + col * 270 - (row % 2 ? 135 : 0);
-        const cy = 110 + row * 250;
-        d += this.circlePath(cx, cy, 10);
-        for (let p = 0; p < 6; p++) {
-          const a = (p / 6) * Math.PI * 2;
-          d += this.circlePath(Math.round(cx + 40 * Math.cos(a)), Math.round(cy + 40 * Math.sin(a)), 18);
-        }
+        const fl = this.tracedHibiscus(70 + col * 270 - (row % 2 ? 135 : 0), 110 + row * 250, 0.17, (row * 97 + col * 143 + row * col * 41 + 20) % 360, 4);
+        fl.edges.forEach((e) => { d += this.threadOf(e); });
+        fl.lines.forEach((e) => { d += this.threadOf(e.slice(0, -2)); });
+        // a center: two rings of dots
+        d += this.circlePath(fl.cx, fl.cy, 12) + this.circlePath(fl.cx, fl.cy, 5);
       }
     }
     return d;
@@ -211,6 +210,53 @@ class Component extends DCLogic {
       this.walk(lf.rib, 1.4, placed, put, keep);
     });
     return d;
+  }
+  // salina's own hibiscus, traced from their drawing: 5 overlapping petals, without the stamen or leaves.
+  // k is its size, deg how far it is turned, per how smooth its lines are.
+  tracedHibiscus(cx, cy, k, deg, per = 18) {
+    const rad = (deg * Math.PI) / 180, put = (p) => {
+      const x = (p[0] - 700) * k, y = (p[1] - 985) * k;
+      return [cx + x * Math.cos(rad) - y * Math.sin(rad), cy + x * Math.sin(rad) + y * Math.cos(rad)];
+    };
+    const n1 = [430, 895], n2 = [672, 740], n3 = [950, 880], n4 = [835, 1185], n5 = [535, 1190];
+    const edges = [
+      [n1, [412, 800], [435, 695], [495, 652], [570, 660], [640, 695], n2],
+      [n2, [735, 672], [820, 630], [890, 640], [935, 700], [972, 775], [962, 840], n3],
+      [n3, [1005, 905], [1050, 975], [1060, 1060], [1030, 1150], [960, 1192], [880, 1188], n4],
+      [n4, [830, 1250], [770, 1310], [690, 1335], [620, 1320], [570, 1270], n5],
+      [n5, [460, 1180], [370, 1140], [310, 1090], [305, 1020], [345, 965], n1]
+    ].map((pts) => this.smooth(pts.map(put), per));
+    const lines = [[n2, [688, 830]], [n3, [850, 930]], [n4, [790, 1085]], [n5, [620, 1095]], [n1, [565, 955]]].map(([a, b]) => this.smooth([a, b, [700, 985]].map(put), per));
+    return { edges, lines, cx, cy };
+  }
+  // the stamen from the drawing: a curved stalk out to the upper right, with little dots at its end. it turns with the flower.
+  stamen(cx, cy, k, deg, per = 18) {
+    const rad = (deg * Math.PI) / 180, put = (p) => {
+      const x = (p[0] - 700) * k, y = (p[1] - 985) * k;
+      return [cx + x * Math.cos(rad) - y * Math.sin(rad), cy + x * Math.sin(rad) + y * Math.cos(rad)];
+    };
+    const stalk = this.smooth([[700, 985], [790, 940], [890, 890], [985, 850], [1060, 826]].map(put), per);
+    const dir = Math.atan2(815 - 826, 1092 - 1060);
+    const dots = [[0, 0], [-24, 13], [-24, -13], [-46, 14], [-46, -14]].map(([b, s]) => put([1092 + b * Math.cos(dir) - s * Math.sin(dir), 815 + b * Math.sin(dir) + s * Math.cos(dir)]));
+    return { stalk, dots };
+  }
+  // a mini flower: the traced hibiscus in beads, with its stamen, worked out at its own angle so the light on the glass still comes from the top left
+  miniHibiscus(deg) {
+    this.miniCache = this.miniCache || {};
+    if (this.miniCache[deg]) return this.miniCache[deg];
+    const cx = 60, cy = 60, placed = [{ x: cx, y: cy, r: 6 }];
+    let centerD = this.ell(cx, cy, 6, 6, 0), petalD = '';
+    const putC = (x, y, r) => { centerD += this.beadPath(x, y, r); };
+    // the stamen goes first so its line of beads stays whole
+    const st = this.stamen(cx, cy, 0.135, deg);
+    st.dots.forEach(([x, y]) => { if (this.fits(this.r1(x), this.r1(y), 1.6, placed)) putC(this.r1(x), this.r1(y), 1.6); });
+    this.walk(st.stalk, 1.1, placed, putC, (x, y) => Math.hypot(x - cx, y - cy) > 8);
+    this.rays(cx, cy, 14, 7.5, [15, 13, 11.5], 1.3, placed, (x, y, r) => { centerD += this.beadPath(x, y, r); });
+    const putPetal = (x, y, r) => { petalD += this.beadPath(x, y, r); };
+    const fl = this.tracedHibiscus(cx, cy, 0.135, deg);
+    fl.edges.forEach((e) => this.walk(this.ruffle(e, 0.7, 8), 2.1, placed, putPetal));
+    fl.lines.forEach((d) => this.walk(d, 2.1, placed, putPetal, (x, y) => Math.hypot(x - cx, y - cy) > 16));
+    return (this.miniCache[deg] = { petalD, centerD, gl: this.gloss(petalD + centerD) });
   }
   // the small hibiscus: mini flowers, create panel and garden. the same flower always comes out the same, so it is only worked out once.
   flowerPaths(f) {
@@ -542,21 +588,21 @@ class Component extends DCLogic {
       }
     }
     // a mini flower for every strung bead, each linking to that craft on the art page
-    const miniBase = this.miniBase || (this.miniBase = this.flowerPaths({ count: 7, innerOn: false, stemOn: false }));
     // where each mini flower lands. fx: how far across its side of the screen, from the outer edge. fy: how far down the screen.
     // s: size, r: tilt, py: how far it drops out of its row on phones. right-side ones stay above the create button.
     const miniSpots = [
-      { fx: 0.62, fy: 0.02, s: 76, r: -10, py: 0 },
-      { fx: 0.25, fy: 0.06, s: 66, r: 12, py: 12 },
-      { fx: 0.12, fy: 0.30, s: 88, r: 8, py: -2 },
-      { fx: 0.88, fy: 0.36, s: 72, r: -14, py: 10 },
-      { fx: 0.85, fy: 0.56, s: 64, r: 14, py: 8 },
-      { fx: 0.15, fy: 0.72, s: 84, r: -8, py: 0 },
-      { fx: 0.30, fy: 0.88, s: 70, r: 10, py: 12 },
+      { fx: 0.62, fy: 0.02, s: 76, deg: 340, py: 0 },
+      { fx: 0.25, fy: 0.06, s: 66, deg: 75, py: 12 },
+      { fx: 0.12, fy: 0.30, s: 88, deg: 160, py: -2 },
+      { fx: 0.88, fy: 0.36, s: 72, deg: 235, py: 10 },
+      { fx: 0.85, fy: 0.56, s: 64, deg: 30, py: 8 },
+      { fx: 0.15, fy: 0.72, s: 84, deg: 285, py: 0 },
+      { fx: 0.30, fy: 0.88, s: 70, deg: 120, py: 12 },
     ];
     const minis = names.map((name, i) => {
       const slug = name.replace(/ /g, '-');
-      return { i, name, ...miniSpots[i], href: 'art.html#' + slug, gl: miniBase.gl, petalD: miniBase.petalD, centerD: miniBase.centerD, fill: craftColors[i], center: craftColors[i] === '#F2A71B' ? '#C2266B' : '#F2A71B' };
+      const m = this.miniHibiscus(miniSpots[i].deg);
+      return { i, name, ...miniSpots[i], href: 'art.html#' + slug, gl: m.gl, petalD: m.petalD, centerD: m.centerD, fill: craftColors[i], center: craftColors[i] === '#F2A71B' ? '#C2266B' : '#F2A71B' };
     }).filter((m) => strung.includes(m.name));
     const seg = (selected) => ({ bg: selected ? '#2F5D3A' : 'transparent', fg: selected ? '#F2E8CF' : '#2F5D3A' });
     return {

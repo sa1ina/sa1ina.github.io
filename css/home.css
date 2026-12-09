@@ -18,18 +18,22 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:1.5px dashed #2
 h1,h2,h3{text-align:center}
 /* the flower shrinks to fit the screen height, so the homepage needs no scrolling */
 [data-root]{min-height:100svh!important}
-.bloom-wrap{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
-.stage{flex:0 1 100%;min-width:0;container-type:inline-size;max-width:min(900px,max(300px,calc((100svh - 290px)*1000/1090)))!important;margin:0!important}
-.minis{flex:0 0 130px;display:flex;flex-direction:column;align-items:center;gap:10px}
-.mini{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:44px;font-size:15px;line-height:1.15;text-align:center;text-decoration:none;animation:fadein .3s ease-out}
-.mini svg{width:72px;height:72px}
+.bloom-wrap{--sw:min(900px,max(300px,calc((100svh - 290px)*1000/1090)),calc(100vw - 290px));--side:calc((100vw - var(--sw))/2);display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
+.stage{flex:0 0 auto;width:var(--sw)!important;min-width:0;container-type:inline-size;max-width:none!important;margin:0!important}
+/* the mini flowers scatter over the empty space on both sides of the main flower */
+.minis{display:contents}
+.mini{position:fixed;left:calc(5px + (var(--side) - 135px)*var(--fx));top:calc(20px + (100svh - 150px)*var(--fy));width:130px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;font-size:15px;line-height:1.15;text-align:center;text-decoration:none;animation:fadein .3s ease-out}
+.minis.right .mini{left:auto;right:calc(5px + (var(--side) - 135px)*var(--fx))}
+.mini svg{width:calc(var(--s)*1px);height:calc(var(--s)*1px);transform:rotate(var(--r))}
+/* on small flowers the create bead would cover this ring, so it is left out */
+@container (max-width: 459px){.ring-open{display:none}}
 .mini:hover span{text-decoration:underline}
 @media (prefers-reduced-motion: reduce){.mini{animation:none}}
 @media (max-width: 820px){
 .bloom-wrap{flex-wrap:wrap;gap:4px}
 .stage{flex:0 0 auto;order:1;width:min(calc(100% + 24px),max(300px,calc((100svh - 285px)*1000/1090)))!important;max-width:none!important}
 .minis{display:contents}
-.mini{order:2;width:calc(25% - 4px);font-size:12px}
-.mini svg{width:44px;height:44px}
+.mini,.minis.right .mini{position:static;order:2;width:calc(25% - 4px);font-size:12px;transform:translateY(calc(var(--py)*1px))}
+.mini svg{width:calc(var(--s)*.62px);height:calc(var(--s)*.62px)}
 main{padding-bottom:36px}
 }

@@ -3,7 +3,7 @@ body {
   margin: 0;
   background: #F2E8CF url("../images/emboss-tile.svg") repeat top center;
   color: #2A3C24;
-  font-family: 'Atkinson Hyperlegible', sans-serif;
+  font-family: 'Lora', serif;
   font-size: 20px;
   line-height: 1.5;
 }

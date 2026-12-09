@@ -3,7 +3,7 @@
   Words you see on those pages live in here.
   Parts inside {{onHome}} show only on the homepage; {{onGarden}} only on the garden page.
 -->
-<div data-root="true" onPointerDown="{{startPress}}" onPointerMove="{{movePress}}" onPointerUp="{{endPress}}" onPointerLeave="{{endPress}}" onPointerCancel="{{endPress}}" style="position: relative; overflow: hidden; background: #F2E8CF; color: #2A3C24; font-family: 'Atkinson Hyperlegible', sans-serif; font-size: 20px; line-height: 1.5; min-height: 100vh; cursor: {{cursor}}">
+<div data-root="true" onPointerDown="{{startPress}}" onPointerMove="{{movePress}}" onPointerUp="{{endPress}}" onPointerLeave="{{endPress}}" onPointerCancel="{{endPress}}" style="position: relative; overflow: hidden; background: #F2E8CF; color: #2A3C24; font-family: 'Lora', serif; font-size: 20px; line-height: 1.5; min-height: 100vh; cursor: {{cursor}}">
 <svg aria-hidden="true" viewBox="0 0 1280 1400" preserveAspectRatio="xMidYMin slice" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none">
 <g fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11">
 <path d="{{patternD}}" stroke="#D6C9A6" transform="translate(1.5 1.5)"></path>
@@ -29,7 +29,7 @@
 <div class="bloom-wrap">
 <div class="minis">
 <sc-for list="{{minisL}}" as="fl" hint-placeholder-count="0">
-<a class="mini" href="{{fl.href}}" aria-label="see {{fl.name}}"><svg aria-hidden="true" viewBox="0 0 120 120"><path d="{{fl.petalD}}" fill="{{fl.fill}}" stroke="#2A3C24" stroke-width="1.2"></path><path d="{{fl.centerD}}" fill="{{fl.center}}" stroke="#2A3C24" stroke-width="1.5"></path></svg><span>{{fl.name}}</span></a>
+<a class="mini" href="{{fl.href}}" aria-label="see {{fl.name}}" style="--fx: {{fl.fx}}; --fy: {{fl.fy}}; --s: {{fl.s}}; --r: {{fl.r}}deg; --py: {{fl.py}}px"><svg aria-hidden="true" viewBox="0 0 120 120"><path d="{{fl.petalD}}" fill="{{fl.fill}}" stroke="#2A3C24" stroke-width="1.2"></path><path d="{{fl.centerD}}" fill="{{fl.center}}" stroke="#2A3C24" stroke-width="1.5"></path></svg><span>{{fl.name}}</span></a>
 </sc-for>
 </div>
 <div class="stage" style="position: relative; width: 100%; max-width: 900px; margin: 0 auto; aspect-ratio: 1000 / 1090">
@@ -45,7 +45,7 @@
 <path d="{{art.seedD.c5}}" fill="#1F6FB2"></path>
 <path d="{{art.seedD.c6}}" fill="#6D3FC0"></path>
 </g>
-<path d="{{ringD}}" fill="#F2A71B" stroke="#2A3C24" stroke-width="2.5"></path>
+<path class="{{ringClass}}" d="{{ringD}}" fill="#F2A71B" stroke="#2A3C24" stroke-width="2.5"></path>
 <path d="{{art.centerD}}" fill="#C2266B" stroke="#2A3C24" stroke-width="3"></path>
 </svg>
 <sc-if value="{{allStrung}}" hint-placeholder-val="{{ false }}">
@@ -64,9 +64,9 @@
 </div>
 </sc-for>
 </div>
-<div class="minis">
+<div class="minis right">
 <sc-for list="{{minisR}}" as="fl" hint-placeholder-count="0">
-<a class="mini" href="{{fl.href}}" aria-label="see {{fl.name}}"><svg aria-hidden="true" viewBox="0 0 120 120"><path d="{{fl.petalD}}" fill="{{fl.fill}}" stroke="#2A3C24" stroke-width="1.2"></path><path d="{{fl.centerD}}" fill="{{fl.center}}" stroke="#2A3C24" stroke-width="1.5"></path></svg><span>{{fl.name}}</span></a>
+<a class="mini" href="{{fl.href}}" aria-label="see {{fl.name}}" style="--fx: {{fl.fx}}; --fy: {{fl.fy}}; --s: {{fl.s}}; --r: {{fl.r}}deg; --py: {{fl.py}}px"><svg aria-hidden="true" viewBox="0 0 120 120"><path d="{{fl.petalD}}" fill="{{fl.fill}}" stroke="#2A3C24" stroke-width="1.2"></path><path d="{{fl.centerD}}" fill="{{fl.center}}" stroke="#2A3C24" stroke-width="1.5"></path></svg><span>{{fl.name}}</span></a>
 </sc-for>
 </div>
 </div>

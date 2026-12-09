@@ -18,7 +18,7 @@ class Component extends DCLogic {
         d += this.circlePath(cx, cy, 10);
         for (let p = 0; p < 6; p++) {
           const a = (p / 6) * Math.PI * 2;
-          d += this.circlePath(Math.round(cx + 36 * Math.cos(a)), Math.round(cy + 36 * Math.sin(a)), 24);
+          d += this.circlePath(Math.round(cx + 40 * Math.cos(a)), Math.round(cy + 40 * Math.sin(a)), 18);
         }
       }
     }
@@ -46,40 +46,67 @@ class Component extends DCLogic {
       return null;
     }
   }
-  beadLoop(cx, cy, a, dist, L, W, m, r, clear = 0) {
+  // true when a bead fits here without touching the beads already placed. it is then remembered in placed.
+  fits(x, y, r, placed) {
+    if (placed.some((p) => Math.hypot(x - p.x, y - p.y) < (r + p.r) * 1.12)) return false;
+    placed.push({ x, y, r });
+    return true;
+  }
+  // beads evenly spaced around a loop. uses fewer than m if they would not fit, and skips any that would touch a bead in placed.
+  beadLoop(cx, cy, a, dist, L, W, m, r, clear = 0, placed = []) {
     let d = '';
     const ex = cx + Math.cos(a) * dist, ey = cy + Math.sin(a) * dist;
-    for (let j = 0; j < m; j++) {
-      const t = (j / m) * Math.PI * 2;
+    const at = (t) => {
       const lx = (L / 2) * Math.cos(t), ly = (W / 2) * Math.sin(t);
-      const x = ex + lx * Math.cos(a) - ly * Math.sin(a), y = ey + lx * Math.sin(a) + ly * Math.cos(a);
+      return [ex + lx * Math.cos(a) - ly * Math.sin(a), ey + lx * Math.sin(a) + ly * Math.cos(a)];
+    };
+    const steps = 240, pts = [at(0)], lens = [0];
+    for (let k = 1; k <= steps; k++) {
+      pts.push(at((k / steps) * Math.PI * 2));
+      lens.push(lens[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+    }
+    const count = Math.min(m, Math.floor(lens[steps] / (r * 2.5)));
+    for (let j = 0, k = 0; j < count; j++) {
+      const want = (j / count) * lens[steps];
+      while (lens[k] < want) k++;
+      const x = this.r1(pts[k][0]), y = this.r1(pts[k][1]);
       if (clear && Math.hypot(x - cx, y - cy) < clear) continue; // keep the middle of the flower uncrowded
-      d += this.circlePath(this.r1(x), this.r1(y), r);
+      if (this.fits(x, y, r, placed)) d += this.circlePath(x, y, r);
     }
     return d;
   }
-  stemBeads(cx, yTop, len) {
+  stemBeads(cx, yTop, len, placed = []) {
     let d = '';
-    for (let y = yTop + 4; y <= yTop + len; y += 7) d += this.circlePath(this.r1(cx + Math.sin(y * 0.05) * 2), this.r1(y), 3);
+    for (let y = yTop + 4; y <= yTop + len; y += 7) {
+      const x = this.r1(cx + Math.sin(y * 0.05) * 2);
+      if (this.fits(x, y, 3, placed)) d += this.circlePath(x, this.r1(y), 3);
+    }
     const ly = yTop + len * 0.5;
-    d += this.beadLoop(cx, ly, -0.6, 18, 30, 12, 12, 2.6) + this.beadLoop(cx, ly + len * 0.22, Math.PI + 0.6, 18, 30, 12, 12, 2.6);
+    d += this.beadLoop(cx, ly, -0.6, 22, 30, 12, 12, 2.6, 0, placed) + this.beadLoop(cx, ly + len * 0.22, Math.PI + 0.6, 22, 30, 12, 12, 2.6, 0, placed);
     return d;
   }
   flowerPaths(f) {
-    const cx = 60, cy = 58, n = f.count;
-    let petalD = '', innerD = '';
-    for (let k = 0; k < n; k++) {
-      const a = -Math.PI / 2 + (k / n) * Math.PI * 2;
-      petalD += this.beadLoop(cx, cy, a, 31, 48, n > 6 ? 20 : 26, 14, 3, 19);
-      if (f.innerOn) innerD += this.beadLoop(cx, cy, a, 31, 20, 7, 6, 2);
-    }
+    const cx = 60, cy = 58, n = f.count, placed = [{ x: cx, y: cy, r: 5.5 }];
     let centerD = this.circlePath(cx, cy, 5.5);
     for (let k = 0; k < 6; k++) {
       const a = (k / 6) * Math.PI * 2;
-      centerD += this.circlePath(this.r1(cx + 10 * Math.cos(a)), this.r1(cy + 10 * Math.sin(a)), 2.8);
+      const x = this.r1(cx + 10 * Math.cos(a)), y = this.r1(cy + 10 * Math.sin(a));
+      centerD += this.circlePath(x, y, 2.8);
+      placed.push({ x, y, r: 2.8 });
+    }
+    let petalD = '', innerD = '';
+    for (let k = 0; k < n; k++) {
+      const a = -Math.PI / 2 + (k / n) * Math.PI * 2;
+      petalD += this.beadLoop(cx, cy, a, 31, 48, n > 6 ? 20 : 26, 14, 3, 19, placed);
+    }
+    if (f.innerOn) {
+      for (let k = 0; k < n; k++) {
+        const a = -Math.PI / 2 + (k / n) * Math.PI * 2;
+        innerD += this.beadLoop(cx, cy, a, 31, 20, 7, 6, 2, 0, placed);
+      }
     }
     const stem = f.stemOn !== false;
-    return { petalD, innerD, centerD, stemD: stem ? this.stemBeads(60, 96, 98) : '', fvb: stem ? '0 0 120 200' : '0 0 120 120' };
+    return { petalD, innerD, centerD, stemD: stem ? this.stemBeads(60, 96, 98, placed) : '', fvb: stem ? '0 0 120 200' : '0 0 120 120' };
   }
   strandPaths(beads) {
     const hexes = this.palette().map((c) => c[1]);
@@ -181,6 +208,27 @@ class Component extends DCLogic {
     const seedD = {};
     colors.forEach((c, i) => { seedD['c' + i] = ''; });
     let threadD = '', s = 0;
+    // these go first, so the small beads can stay clear of them
+    const placed = [];
+    let stemD = '';
+    for (let y = cy + 110; y <= 1120; y += 20) {
+      const x = this.r1(cx + Math.sin(y * 0.012) * 10);
+      if (this.fits(x, y, 8, placed)) stemD += this.circlePath(x, y, 8);
+    }
+    stemD += this.beadLoop(cx, 1000, -0.6, 82, 120, 46, 14, 7, 0, placed) + this.beadLoop(cx, 1080, Math.PI + 0.6, 82, 120, 46, 14, 7, 0, placed);
+    // the same ring, opened wider to sit around the "create your own here!" bead
+    let ringOpenD = '';
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      const x = this.r1(cx + 86 * Math.cos(a)), y = this.r1(cy + 86 * Math.sin(a));
+      ringOpenD += this.circlePath(x, y, 13);
+      placed.push({ x, y, r: 13 });
+    }
+    // room for the big bead at each petal tip
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * step;
+      placed.push({ x: cx + Math.cos(a) * (D + L / 2), y: cy + Math.sin(a) * (D + L / 2), r: 50 });
+    }
     for (let i = 0; i < n; i++) {
       const a = -Math.PI / 2 + i * step;
       const ex = cx + Math.cos(a) * D, ey = cy + Math.sin(a) * D;
@@ -191,26 +239,16 @@ class Component extends DCLogic {
         const x = ex + lx * Math.cos(a) - ly * Math.sin(a), y = ey + lx * Math.sin(a) + ly * Math.cos(a);
         threadD += (j === 0 ? 'M' : 'L') + this.r1(x) + ' ' + this.r1(y);
         // small beads along the loop, leaving the petal tip free for the big bead
-        if (j < m && j % 2 === 0 && j !== 0 && Math.hypot(x - cx, y - cy) > 100) {
+        if (j < m && j % 2 === 0 && j !== 0 && this.fits(this.r1(x), this.r1(y), seedR[s % seedR.length], placed)) {
           seedD['c' + ((s * 3 + Math.floor(s / 5)) % colors.length)] += this.circlePath(this.r1(x), this.r1(y), seedR[s % seedR.length]);
           s++;
         }
       }
     }
-    // stem: like the create panel's beaded stem, scaled up
-    let stemD = '';
-    for (let y = cy + 110; y <= 1120; y += 20) stemD += this.circlePath(this.r1(cx + Math.sin(y * 0.012) * 10), y, 8);
-    stemD += this.beadLoop(cx, 1000, -0.6, 70, 120, 46, 14, 7) + this.beadLoop(cx, 1080, Math.PI + 0.6, 70, 120, 46, 14, 7);
     let ringD = '';
     for (let k = 0; k < 10; k++) {
       const a = (k / 10) * Math.PI * 2;
       ringD += this.circlePath(this.r1(cx + 50 * Math.cos(a)), this.r1(cy + 50 * Math.sin(a)), 14);
-    }
-    // the same ring, opened wider to sit around the "create your own here!" bead
-    let ringOpenD = '';
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
-      ringOpenD += this.circlePath(this.r1(cx + 68 * Math.cos(a)), this.r1(cy + 68 * Math.sin(a)), 13);
     }
     return { threadD, seedD, stemD, ringD, ringOpenD, centerD: this.circlePath(cx, cy, 30) };
   }
@@ -396,9 +434,20 @@ class Component extends DCLogic {
     }
     // a mini flower for every strung bead, each linking to that craft on the art page
     const miniBase = this.miniBase || (this.miniBase = this.flowerPaths({ count: 5, innerOn: false, stemOn: false }));
+    // where each mini flower lands. fx: how far across its side of the screen, from the outer edge. fy: how far down the screen.
+    // s: size, r: tilt, py: how far it drops out of its row on phones. right-side ones stay above the create button.
+    const miniSpots = [
+      { fx: 0.62, fy: 0.02, s: 76, r: -10, py: 0 },
+      { fx: 0.25, fy: 0.06, s: 66, r: 12, py: 12 },
+      { fx: 0.12, fy: 0.30, s: 88, r: 8, py: -2 },
+      { fx: 0.88, fy: 0.36, s: 72, r: -14, py: 10 },
+      { fx: 0.85, fy: 0.56, s: 64, r: 14, py: 8 },
+      { fx: 0.15, fy: 0.72, s: 84, r: -8, py: 0 },
+      { fx: 0.30, fy: 0.88, s: 70, r: 10, py: 12 },
+    ];
     const minis = names.map((name, i) => {
       const slug = name.replace(/ /g, '-');
-      return { i, name, href: 'art.html#' + slug, petalD: miniBase.petalD, centerD: miniBase.centerD, fill: craftColors[i], center: craftColors[i] === '#F2A71B' ? '#C2266B' : '#F2A71B' };
+      return { i, name, ...miniSpots[i], href: 'art.html#' + slug, petalD: miniBase.petalD, centerD: miniBase.centerD, fill: craftColors[i], center: craftColors[i] === '#F2A71B' ? '#C2266B' : '#F2A71B' };
     }).filter((m) => strung.includes(m.name));
     const seg = (selected) => ({ bg: selected ? '#2A3C24' : 'transparent', fg: selected ? '#F2E8CF' : '#2A3C24' });
     return {
@@ -411,6 +460,7 @@ class Component extends DCLogic {
       allStrung: strung.length === 7,
       notAllStrung: strung.length !== 7,
       ringD: strung.length === 7 ? art.ringOpenD : art.ringD,
+      ringClass: strung.length === 7 ? 'ring-open' : '',
       cursor: mode !== 'string' && embossOn ? 'crosshair' : 'auto',
       ctrlOpen, embossOn, size, planted, stemOn,
       embossMode: mode === 'emboss',
@@ -567,7 +617,7 @@ class Component extends DCLogic {
       countDigits: String(garden.length).split('').map((ch, i) => {
         const looks = [
           { bg: '#B8A1E3', fg: '#2A3C24', font: "'Abril Fatface', serif", weight: 400, size: '32px', rot: '-4deg', pad: '7px 13px 9px', clip: 'polygon(4% 0, 97% 5%, 100% 93%, 0 100%)' },
-          { bg: '#7FC8E8', fg: '#6D3FC0', font: "'Atkinson Hyperlegible', sans-serif", weight: 700, size: '27px', rot: '3deg', pad: '8px 14px', clip: 'polygon(0 7%, 100% 0, 95% 100%, 5% 93%)' },
+          { bg: '#7FC8E8', fg: '#6D3FC0', font: "'Lora', serif", weight: 700, size: '27px', rot: '3deg', pad: '8px 14px', clip: 'polygon(0 7%, 100% 0, 95% 100%, 5% 93%)' },
           { bg: '#F2A71B', fg: '#2A3C24', font: "'Young Serif', serif", weight: 400, size: '30px', rot: '-2deg', pad: '7px 13px 8px', clip: 'polygon(6% 3%, 100% 0, 97% 96%, 0 100%)' },
           { bg: '#F6C1CF', fg: '#C2266B', font: "'Abril Fatface', serif", weight: 400, size: '28px', rot: '5deg', pad: '8px 13px', clip: 'polygon(0 0, 94% 6%, 100% 100%, 3% 92%)' }
         ];

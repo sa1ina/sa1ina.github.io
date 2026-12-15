@@ -42,6 +42,7 @@ a:focus-visible, button:focus-visible { outline: 1.5px dashed #2F5D3A; outline-o
 .menu-list{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:row;align-items:center;min-height:44px;box-sizing:border-box;padding:2px 4px;box-sizing:border-box;border:2px solid #2F5D3A;border-radius:999px;background:#FBF7EA;color:#2F5D3A;font-size:15px;line-height:1.25;white-space:nowrap;animation:menuopen .18s ease-out}
 .menu.closing .menu-list{animation:menuclose .18s ease-in forwards}
 .menu-list a{display:block;padding:5px 9px;border-radius:999px;text-decoration:none}
+@media (max-width: 420px){.menu-list{left:0;top:auto;bottom:calc(100% + 6px);transform:none;width:max-content;max-width:calc(100vw - 40px);flex-wrap:wrap;border-radius:22px}}
 @media (max-width: 374px){.menu-list{font-size:14px}.menu-list a{padding:5px 6px}}
 .menu-list a:hover{background:#F2E8CF}
 .menu-list a[aria-current="page"]{font-weight:700}

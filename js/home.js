@@ -623,6 +623,7 @@ class Component extends DCLogic {
       isSigning,
       onHome: !this.onGarden,
       onGarden: this.onGarden,
+      homeCurrent: this.onGarden ? 'false' : 'page',
       signSpace: isSigning ? "45vh" : "0px",
       notSigning: !signing,
       hasPending: !!piece,
@@ -781,7 +782,8 @@ class Component extends DCLogic {
       }),
       garden: garden.map((g, i) => {
         const mark = this.marker(i);
-        const base = { ...g, ...mark, wPct: this.r1(g.w / 7.68) };
+        const markerSide = g.x > 50 ? 'left' : 'right';
+        const base = { ...g, ...mark, markerSide, wPct: this.r1(g.w / 7.68) };
         if (g.kind === 'strand') {
           const p = this.strandPaths(g.beads);
           return { ...base, isStrand: true, isFlower: false, sd: p.sd, gl: this.gloss(p.all + (g.stemD || '')), thread: p.thread, label: 'a strung bead design of ' + g.beads.length + ' beads' + (g.stemOn ? ' on a beaded stem' : '') + ', made by ' + g.maker + ', marked with a ' + mark.markerName };

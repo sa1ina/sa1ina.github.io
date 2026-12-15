@@ -80,7 +80,7 @@ Visitors can only *add* pieces. They can't edit, hide or delete anything. The da
 
 - **Menu pages:** replace the `[bracketed text]` in `why.html` and `art.html`.
 - **Etsy link:** the **buy** menu link in each page points to `salinamakesthings.etsy.com`. To change it, search the `.html` files for that address.
-- **The 7 crafts in the beads:** in `js/home.js`, find the line that starts with `const names = [`.
+- **The crafts in the beads:** in `js/home.js`, find the list that starts with `crafts = [`.
 - **A line about each craft and the "your sketch goes here" boxes:** these are placeholders until your photos are ready. When you have scans or photos, put them in `images/` and we'll wire them in together.
 
 ### Previewing on your computer before uploading

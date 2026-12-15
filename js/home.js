@@ -2,8 +2,7 @@
   home.js — everything that moves on the homepage: the bead thread, the
   "create something!" panel, embossing, and the community garden.
 
-  Things you might want to change are near the top of renderVals():
-    names        the 7 crafts hidden in the loose beads
+  The crafts list defines the art categories hidden in the loose beads.
   and in state.garden: starter flowers (empty for now).
 */
 class Component extends DCLogic {
@@ -45,19 +44,29 @@ class Component extends DCLogic {
     this.glossCache.set(key, out);
     return out;
   }
-  // the embossed background: rows of salina's hibiscus, each turned a different way
-  buildPattern() {
-    let d = '';
+  embossedFlower(x, y, angle) {
+    const flower = this.tracedHibiscus(x, y, 0.17, angle, 4);
+    const petals = flower.edges.map((edge) => this.threadOf(edge)).join('')
+      + flower.lines.map((line) => this.threadOf(line.slice(0, -2))).join('');
+    return { petals, center: this.circlePath(x, y, 12) + this.circlePath(x, y, 5) };
+  }
+  backgroundFlowers() {
+    const flowers = [];
     for (let row = 0; row < 6; row++) {
       for (let col = 0; col < 6; col++) {
-        const fl = this.tracedHibiscus(70 + col * 270 - (row % 2 ? 135 : 0), 110 + row * 250, 0.17, (row * 97 + col * 143 + row * col * 41 + 20) % 360, 4);
-        fl.edges.forEach((e) => { d += this.threadOf(e); });
-        fl.lines.forEach((e) => { d += this.threadOf(e.slice(0, -2)); });
-        // a center: two rings of dots
-        d += this.circlePath(fl.cx, fl.cy, 12) + this.circlePath(fl.cx, fl.cy, 5);
+        const x = 70 + col * 270 - (row % 2 ? 135 : 0);
+        const y = 110 + row * 250;
+        const angle = (row * 97 + col * 143 + row * col * 41 + 20) % 360;
+        flowers.push({ id: row + ':' + col, x, y, angle });
       }
     }
-    return d;
+    return flowers;
+  }
+  buildPattern() {
+    return this.backgroundFlowers().map(({ x, y, angle }) => {
+      const flower = this.embossedFlower(x, y, angle);
+      return flower.petals + flower.center;
+    }).join('');
   }
   palette() {
     return [['berry', '#C2266B'], ['coral', '#E8553D'], ['marigold', '#F2A71B'], ['rose', '#EC6A9C'], ['teal', '#0F9D8F'], ['peacock blue', '#1F6FB2'], ['violet', '#6D3FC0'], ['lavender', '#B8A1E3'], ['sky', '#7FC8E8'], ['blush', '#F6C1CF'], ['pearl', '#FBF7EA'], ['forest', '#2F5D3A']];
@@ -176,12 +185,12 @@ class Component extends DCLogic {
     return { edge: side(1).concat(side(-1).reverse()), rib: [B, [tipX, B[1]]] };
   }
   // the outline of a hibiscus with n ruffled petals: one edge per petal, and the point each one starts from
-  hibiscus(cx, cy, n, k) {
+  hibiscus(cx, cy, n, k, radii = [205, 305, 352, 368, 352, 305, 205]) {
     const step = (Math.PI * 2) / n, edges = [], notches = [];
-    const R = [205, 305, 352, 368, 352, 305, 205], F = [0, 0.14, 0.32, 0.5, 0.68, 0.86, 1];
+    const fractions = [0, 0.14, 0.32, 0.5, 0.68, 0.86, 1];
     for (let i = 0; i < n; i++) {
       const a0 = -Math.PI / 2 - step / 2 + i * step;
-      const pts = R.map((r, q) => [cx + r * k * Math.cos(a0 + F[q] * step), cy + r * k * Math.sin(a0 + F[q] * step)]);
+      const pts = radii.map((r, q) => [cx + r * k * Math.cos(a0 + fractions[q] * step), cy + r * k * Math.sin(a0 + fractions[q] * step)]);
       edges.push(this.ruffle(this.smooth(pts), 6 * k, 62 * k));
       notches.push(pts[0]);
     }
@@ -189,12 +198,11 @@ class Component extends DCLogic {
     return { edges, lines, outline: edges.flat() };
   }
   // short rays around the center bead, in 3 lengths
-  rays(cx, cy, count, from, lens, r, placed, put, threads = () => {}) {
+  rays(cx, cy, count, from, lens, r, placed, put) {
     for (let i = 0; i < count; i++) {
       const a = -Math.PI / 2 + ((i + 0.5) * Math.PI * 2) / count, end = lens[i % 3];
       const ray = [[cx + from * Math.cos(a), cy + from * Math.sin(a)], [cx + end * Math.cos(a), cy + end * Math.sin(a)]];
-      threads(ray);
-      this.walk(ray, r, placed, put);
+      this.walk(ray, r, placed, (x, y, radius) => put(x, y, radius, i));
     }
   }
   stemBeads(cx, yTop, len, placed = [], keep = () => true) {
@@ -228,35 +236,6 @@ class Component extends DCLogic {
     ].map((pts) => this.smooth(pts.map(put), per));
     const lines = [[n2, [688, 830]], [n3, [850, 930]], [n4, [790, 1085]], [n5, [620, 1095]], [n1, [565, 955]]].map(([a, b]) => this.smooth([a, b, [700, 985]].map(put), per));
     return { edges, lines, cx, cy };
-  }
-  // the stamen from the drawing: a curved stalk out to the upper right, with little dots at its end. it turns with the flower.
-  stamen(cx, cy, k, deg, per = 18) {
-    const rad = (deg * Math.PI) / 180, put = (p) => {
-      const x = (p[0] - 700) * k, y = (p[1] - 985) * k;
-      return [cx + x * Math.cos(rad) - y * Math.sin(rad), cy + x * Math.sin(rad) + y * Math.cos(rad)];
-    };
-    const stalk = this.smooth([[700, 985], [790, 940], [890, 890], [985, 850], [1060, 826]].map(put), per);
-    const dir = Math.atan2(815 - 826, 1092 - 1060);
-    const dots = [[0, 0], [-24, 13], [-24, -13], [-46, 14], [-46, -14]].map(([b, s]) => put([1092 + b * Math.cos(dir) - s * Math.sin(dir), 815 + b * Math.sin(dir) + s * Math.cos(dir)]));
-    return { stalk, dots };
-  }
-  // a mini flower: the traced hibiscus in beads, with its stamen, worked out at its own angle so the light on the glass still comes from the top left
-  miniHibiscus(deg) {
-    this.miniCache = this.miniCache || {};
-    if (this.miniCache[deg]) return this.miniCache[deg];
-    const cx = 60, cy = 60, placed = [{ x: cx, y: cy, r: 6 }];
-    let centerD = this.ell(cx, cy, 6, 6, 0), petalD = '';
-    const putC = (x, y, r) => { centerD += this.beadPath(x, y, r); };
-    // the stamen goes first so its line of beads stays whole
-    const st = this.stamen(cx, cy, 0.135, deg);
-    st.dots.forEach(([x, y]) => { if (this.fits(this.r1(x), this.r1(y), 1.6, placed)) putC(this.r1(x), this.r1(y), 1.6); });
-    this.walk(st.stalk, 1.1, placed, putC, (x, y) => Math.hypot(x - cx, y - cy) > 8);
-    this.rays(cx, cy, 14, 7.5, [15, 13, 11.5], 1.3, placed, (x, y, r) => { centerD += this.beadPath(x, y, r); });
-    const putPetal = (x, y, r) => { petalD += this.beadPath(x, y, r); };
-    const fl = this.tracedHibiscus(cx, cy, 0.135, deg);
-    fl.edges.forEach((e) => this.walk(this.ruffle(e, 0.7, 8), 2.1, placed, putPetal));
-    fl.lines.forEach((d) => this.walk(d, 2.1, placed, putPetal, (x, y) => Math.hypot(x - cx, y - cy) > 16));
-    return (this.miniCache[deg] = { petalD, centerD, gl: this.gloss(petalD + centerD) });
   }
   // the small hibiscus: mini flowers, create panel and garden. the same flower always comes out the same, so it is only worked out once.
   flowerPaths(f) {
@@ -369,55 +348,59 @@ class Component extends DCLogic {
     return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
   }
   maxBeads = 600;
-  // shape of the 7 big beads: round, faceted, heart, teardrop, star, flower, rice or cube
+  // shape of the big beads: round, faceted, heart, teardrop, star, flower, rice or cube
   beadShape = 'round';
-  // ---- the homepage flower: a hibiscus with 7 ruffled petals, one per craft, drawn in a 1000 wide box; top and H crop off the empty space above and below it ----
-  flowerGeo = { cx: 500, cy: 480, n: 7, tip: 368, top: 40, H: 1090 };
+  crafts = [
+    { name: 'metal embossing', color: '#1F6FB2' },
+    { name: 'beaded flowers', color: '#EC6A9C' },
+    { name: 'beaded hair clips', color: '#6D3FC0' },
+    { name: 'beaded bookmarks', color: '#0F9D8F' },
+    { name: 'sketchbook', color: '#C2266B' },
+  ];
+  // one ruffled petal per craft, drawn in a 1000-unit box
+  flowerGeo = { cx: 500, cy: 480, n: this.crafts.length, tip: 368, top: 70, H: 900, centerRadius: 55, smallCenterRadius: 40 };
   buildFlowerArt(colors) {
-    const { cx, cy, n, tip } = this.flowerGeo, step = (Math.PI * 2) / n;
+    const { cx, cy, n, tip, centerRadius, smallCenterRadius } = this.flowerGeo, step = (Math.PI * 2) / n;
     const seedD = {};
     colors.forEach((c, i) => { seedD['c' + i] = ''; });
-    let threadD = '', stemD = '', ringD = '', s = 0;
-    const placed = [{ x: cx, y: cy, r: 55 }];
+    let s = 0;
+    const placed = [{ x: cx, y: cy, r: centerRadius }];
     const putSeed = (x, y, r) => { seedD['c' + ((s * 3 + Math.floor(s / 5)) % colors.length)] += this.beadPath(x, y, r); s++; };
-    const putStem = (x, y, r) => { stemD += this.beadPath(x, y, r); };
-    // the rays around the center go first, then room for the big bead at each petal tip
-    this.rays(cx, cy, 21, 56, [118, 138, 102], 3.6, placed, (x, y, r) => { ringD += this.beadPath(x, y, r); }, (ray) => { threadD += this.threadOf(ray); });
+    // leave room for the big bead at each petal tip
     for (let i = 0; i < n; i++) {
       const a = -Math.PI / 2 + i * step;
       placed.push({ x: cx + Math.cos(a) * tip, y: cy + Math.sin(a) * tip, r: 27 });
     }
-    const fl = this.hibiscus(cx, cy, n, 1);
-    fl.edges.forEach((e) => { threadD += this.threadOf(e); this.walk(e, 7.5, placed, putSeed); });
-    fl.lines.forEach((d) => { threadD += this.threadOf(d); this.walk(d, 7.5, placed, putSeed, (x, y) => Math.hypot(x - cx, y - cy) > 140); });
-    // the stem and leaves stay behind the flower
-    const out = (x, y) => !this.inside(x, y, fl.outline);
-    const threadOut = (poly) => {
-      let run = [];
-      poly.forEach((p) => { if (out(p[0], p[1])) run.push(p); else { if (run.length > 1) threadD += this.threadOf(run); run = []; } });
-      if (run.length > 1) threadD += this.threadOf(run);
+    const fl = this.hibiscus(cx, cy, n, 1, [205, 328, 364, tip, 364, 328, 205]);
+    fl.edges.forEach((edge) => this.walk(edge, 7.5, placed, putSeed));
+    fl.lines.forEach((line) => this.walk(line, 7.5, placed, putSeed));
+    // Lay out each full ray from the active center's edge so its innermost beads follow the same spacing.
+    const goldRays = (radius) => {
+      const rayCount = 21;
+      const rays = Array.from({ length: rayCount }, () => []);
+      const nearbyBeads = placed.slice(1);
+      this.rays(cx, cy, rayCount, radius + 2.5, [118, 138, 102], 3.6, nearbyBeads, (x, y, r, i) => { rays[i].push([x, y, r]); });
+      return rays.map((beads) => {
+        if (radius === smallCenterRadius) {
+          // A ray stops at the first crossing so it never leaves isolated dots.
+          const gap = beads.findIndex(([x, y, r], i) => i > 0 && Math.hypot(x - beads[i - 1][0], y - beads[i - 1][1]) > r * 2.6);
+          if (gap !== -1) beads = beads.slice(0, gap);
+          if (beads.length < 3) return '';
+        }
+        return beads.map(([x, y, r]) => this.beadPath(x, y, r)).join('');
+      }).join('');
     };
-    const st = [];
-    for (let y = cy + 110; y <= 1120; y += 8) st.push([cx + Math.sin(y * 0.012) * 10, y]);
-    threadOut(st);
-    this.walk(st, 6.5, placed, putStem, out);
-    const s1 = st[Math.floor(st.length * 0.62)], s2 = st[Math.floor(st.length * 0.8)];
-    [[s1, cx + 215], [s2, cx - 215]].forEach(([b, tipX]) => {
-      const lf = this.leafLines(b, tipX, 44, 9);
-      threadOut(lf.edge); this.walk(lf.edge, 5.5, placed, putStem, out);
-      threadOut(lf.rib); this.walk(lf.rib, 3.8, placed, putStem, out);
-    });
-    return { threadD, seedD, stemD, ringD, gl: this.gloss(stemD + Object.values(seedD).join('')), ringGl: this.gloss(ringD) };
+    const ringD = goldRays(centerRadius);
+    const smallRingD = goldRays(smallCenterRadius);
+    return { seedD, ringD, smallRingD, gl: this.gloss(Object.values(seedD).join('')) };
   }
   // where big bead i sits, in % of the flower box: between the petals when loose, on its petal tip when strung
   flowerSpot(i, isStrung) {
     const { cx, cy, n, tip, top, H } = this.flowerGeo;
     const step = (Math.PI * 2) / n;
-    const a = -Math.PI / 2 + i * step;
-    let la = a + step / 2, r = 450;
-    if (Math.abs(Math.sin(la) - 1) < 0.01) { la = Math.PI / 2 + 0.17; r = 455; }
-    if (isStrung) { la = a; r = tip; }
-    return { x: this.r1((cx + Math.cos(la) * r) / 10), y: this.r1(((cy + Math.sin(la) * r - top) / H) * 100) };
+    const angle = -Math.PI / 2 + (i + (isStrung ? 0 : 0.5)) * step;
+    const radius = isStrung ? tip : 450;
+    return { x: this.r1((cx + Math.cos(angle) * radius) / 10), y: this.r1(((cy + Math.sin(angle) * radius - top) / H) * 100) };
   }
   beadShapePath(name) {
     let scallop = '';
@@ -439,8 +422,108 @@ class Component extends DCLogic {
     return shapes[name] || shapes.round;
   }
   onGarden = document.body.getAttribute('data-page') === 'garden';
+  overlaps(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+  positionHomeFlowers(root) {
+    const { width, height, left, top } = root.getBoundingClientRect();
+    if (!width || !height) return;
+    const phone = width <= 560;
+    // Match the original background SVG's xMidYMin slice transform.
+    const scale = Math.max(width / 1280, (phone ? window.innerHeight : height) / 1400);
+    const size = 144 * scale;
+    const offset = (width - 1280 * scale) / 2;
+    const labelWidth = Math.max(size, phone ? 68 : Math.min(128, width * 0.14));
+    const labelHeight = phone ? 28 : 36;
+    const relativeBox = (el) => {
+      const box = el.getBoundingClientRect();
+      return { left: box.left - left, right: box.right - left, top: box.top - top, bottom: box.bottom - top };
+    };
+    const stage = relativeBox(root.querySelector('.stage'));
+    const stageWidth = stage.right - stage.left;
+    const stageHeight = stage.bottom - stage.top;
+    const petals = {
+      left: stage.left + stageWidth * 0.08, right: stage.right - stageWidth * 0.08,
+      top: stage.top + stageHeight * 0.04, bottom: stage.bottom - stageHeight * 0.12,
+    };
+    const blocked = [phone ? stage : petals, relativeBox(root.querySelector('.topbar h1'))];
+    const hint = relativeBox(root.querySelector('.hint'));
+    this.homePattern ??= this.backgroundFlowers().map((flower) => ({ ...flower, ...this.embossedFlower(72, 72, flower.angle) }));
+    const flowers = this.homePattern.map(({ id, x: originalX, y: originalY, petals, center }) => {
+      const x = originalX * scale + offset;
+      const y = originalY * scale - size / 2;
+      const labelX = Math.max(labelWidth / 2, Math.min(width - labelWidth / 2, x));
+      const box = { left: Math.min(x - size * 0.43, labelX - labelWidth / 2), right: Math.max(x + size * 0.43, labelX + labelWidth / 2), top: y, bottom: y + size + labelHeight };
+      const fitsWidth = box.left >= 0 && box.right <= width;
+      const onCanvas = fitsWidth && box.top >= 0 && (phone || box.bottom <= height);
+      const clearOfFlower = onCanvas && !blocked.some((area) => this.overlaps(box, area));
+      return { id, x, y, size, labelWidth, labelOffset: labelX - x, petals, center, box, fitsWidth, clearOfFlower, clearOfHint: !this.overlaps(box, hint) };
+    });
+    // Use the marked flowers in the original pattern. Choose nearby ones when the viewport crops a spot.
+    const targets = [
+      ['1:1', petals.left, petals.top], ['1:4', petals.right, petals.top],
+      ['2:4', petals.right, (petals.top + petals.bottom) / 2],
+      ['3:1', petals.left, petals.bottom], ['3:4', petals.right, petals.bottom],
+    ];
+    const surrounding = new Set();
+    let reservedForLast = false;
+    const canSelect = (flower) => flower.clearOfFlower && flower.id !== '2:0'
+      && !surrounding.has(flower.id) && (flower.clearOfHint || !reservedForLast);
+    const select = (flower) => {
+      surrounding.add(flower.id);
+      if (!flower.clearOfHint) reservedForLast = true;
+    };
+    targets.forEach(([id]) => {
+      const marked = flowers.find((flower) => flower.id === id && (flower.clearOfFlower || (width > 820 && flower.fitsWidth && flower.box.top >= 0))
+        && (flower.clearOfHint || !reservedForLast));
+      if (marked) select(marked);
+    });
+    targets.forEach(([id, x, y]) => {
+      if (surrounding.has(id)) return;
+      const candidates = flowers.filter(canSelect);
+      const distance = (flower) => Math.hypot(flower.x - x, flower.y + flower.size / 2 - y);
+      const nearest = candidates.reduce((best, flower) => !best || distance(flower) < distance(best) ? flower : best, null);
+      if (nearest) select(nearest);
+    });
+    flowers.forEach((flower) => { flower.nearFlower = surrounding.has(flower.id); });
+    const reveals = {};
+    for (const name of this.state.strung) {
+      const choices = this.availableFlowers(flowers, reveals, this.state.strung.length === this.crafts.length);
+      const flower = choices.find((item) => item.id === this.state.reveals[name]) || choices[0];
+      if (flower) reveals[name] = flower.id;
+    }
+    const homePatternHeight = phone || width > 820
+      ? Math.ceil(Math.max(0, ...flowers.filter((flower) => flower.nearFlower).map((flower) => flower.box.bottom + 12)))
+      : 0;
+    this.setState({ homeFlowers: flowers, reveals, homePatternHeight });
+  }
+  availableFlowers(flowers, reveals, hintHidden) {
+    const usedIds = new Set(Object.values(reveals));
+    return flowers.filter((flower) => flower.nearFlower && (hintHidden || flower.clearOfHint) && !usedIds.has(flower.id));
+  }
+  stringBead(name, root) {
+    const { strung, homeFlowers, reveals } = this.state;
+    if (strung.includes(name)) return;
+    const choices = this.availableFlowers(homeFlowers, reveals, strung.length + 1 === this.crafts.length);
+    const origin = root.getBoundingClientRect();
+    const controls = [...root.querySelectorAll('.menu summary, .menu[open] nav, .ctrl')].map((el) => el.getBoundingClientRect());
+    const visible = choices.filter(({ box }) => {
+      const screen = { left: box.left + origin.left, right: box.right + origin.left, top: box.top + origin.top, bottom: box.bottom + origin.top };
+      return screen.top >= 0 && screen.bottom <= window.innerHeight && !controls.some((control) => this.overlaps(screen, control));
+    });
+    const pool = visible.length ? visible : choices;
+    const flower = pool[Math.floor(Math.random() * pool.length)];
+    this.setState({ strung: [...strung, name], reveals: flower ? { ...reveals, [name]: flower.id } : reveals });
+  }
   async didMount() {
-    if (!this.onGarden) return;
+    if (!this.onGarden) {
+      const root = document.querySelector('[data-root]');
+      this.positionHomeFlowers(root);
+      const observer = new ResizeObserver(() => this.positionHomeFlowers(root));
+      observer.observe(root);
+      observer.observe(root.querySelector('.stage'));
+      return;
+    }
     // a piece someone started on the homepage and chose to plant
     let carried = null;
     try { carried = JSON.parse(sessionStorage.getItem('salina-carry') || 'null'); sessionStorage.removeItem('salina-carry'); } catch (e) { carried = null; }
@@ -472,7 +555,7 @@ class Component extends DCLogic {
   }
   state = {
     plantedNote: '', saving: false,
-    strung: [], stamps: [], ctrlOpen: false, embossOn: true, shape: 'Freestyle', size: 5,
+    strung: [], homeFlowers: [], reveals: {}, homePatternHeight: 0, stamps: [], ctrlOpen: false, embossOn: false, placingSwirl: false, shape: 'Freestyle', size: 5,
     mode: 'flower', part: 'petal', planted: false,
     strands: [], beadColor: '#1F6FB2', beadSize: 6, stringMulti: false, stringNote: '', stemOn: false,
     signing: false, pending: { x: 50, y: 80 }, makerName: '', makerSite: '', signError: '',
@@ -524,12 +607,21 @@ class Component extends DCLogic {
     if (last && last[4] === this.strokeId && Math.hypot(last[0] - x, last[1] - y) < beadSize * 2 + 1) return;
     this.setState({ strands: [...strands, [x, y, beadSize, this.nextColor(), this.strokeId]].slice(-1500), stringNote: '', planted: false });
   }
-  addFromEvent(e) {
+  stampPoint(e) {
     const el = e.currentTarget;
     const rect = el.getBoundingClientRect();
     const scale = rect.width / el.offsetWidth || 1;
-    const x = Math.round((e.clientX - rect.left) / scale), y = Math.round((e.clientY - rect.top) / scale);
-    if (this.tool === 'string') this.addBead(x, y); else this.addStamp(x, y);
+    return [Math.round((e.clientX - rect.left) / scale), Math.round((e.clientY - rect.top) / scale)];
+  }
+  placeSwirl(x, y) {
+    const { stamps, size } = this.state;
+    const stroke = ++this.strokeId;
+    const swirl = Array.from({ length: 37 }, (_, step) => {
+      const angle = step * 0.45;
+      const radius = step * 1.6;
+      return [Math.round(x + radius * Math.cos(angle)), Math.round(y + radius * Math.sin(angle)), size, 'Freestyle', stroke];
+    });
+    this.setState({ stamps: [...stamps, ...swirl].slice(-1200), placingSwirl: false });
   }
   addPadBead(e) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -555,14 +647,17 @@ class Component extends DCLogic {
     return { kind: 'flower', ...flower, stemOn, w: stemOn ? 110 : 96 };
   }
   renderVals() {
-    const names = ['metal embossing', 'embossed matchboxes', 'beaded flowers', 'beaded hair clips', 'beaded bookmarks', 'drawings', 'craft sketches'];
-    const sizes = [34, 42, 30, 40, 46, 32, 38];
+    const craftCount = this.crafts.length;
     const colors = ['#C2266B', '#E8553D', '#F2A71B', '#EC6A9C', '#0F9D8F', '#1F6FB2', '#6D3FC0'];
-    const craftColors = ['#1F6FB2', '#E8553D', '#EC6A9C', '#6D3FC0', '#F2A71B', '#0F9D8F', '#C2266B'];
     const art = this.flowerArt || (this.flowerArt = this.buildFlowerArt(colors));
     const [beadShapeD, beadFacetD] = this.beadShapePath(this.beadShape);
     const s = this.state;
-    const { strung, stamps, ctrlOpen, embossOn, shape, size, mode, part, planted, flower, garden, strands, beadColor, beadSize, stringMulti, signing, stemOn, pending } = s;
+    const { strung, stamps, ctrlOpen, embossOn, placingSwirl, shape, size, mode, part, planted, flower, garden, strands, beadColor, beadSize, stringMulti, signing, stemOn, pending } = s;
+    const allStrung = strung.length === craftCount;
+    const centerRadius = allStrung ? this.flowerGeo.centerRadius : this.flowerGeo.smallCenterRadius;
+    const ringD = allStrung ? art.ringD : art.smallRingD;
+    const embossing = ctrlOpen && mode === 'emboss' && embossOn;
+    const isEmbossBackground = (target) => !target.closest('button, a, p, h1, h2, h3, input, label, .panel, .ctrl, .garden-plot, .menu');
     const setFlower = (patch) => this.setState({ flower: { ...flower, ...patch }, planted: false });
     const partNames = { petal: 'petals', inner: 'inner loops', center: 'center' };
     const pvPaths = this.flowerPaths({ ...flower, stemOn });
@@ -587,36 +682,29 @@ class Component extends DCLogic {
         pd = { ...base, isStrand: false, isFlower: true, sd: {}, ...piece, ...this.flowerPaths(piece), x: pending.x, y: pending.y, wPct: this.r1(piece.w / 7.68) };
       }
     }
-    // a mini flower for every strung bead, each linking to that craft on the art page
-    // where each mini flower lands. fx: how far across its side of the screen, from the outer edge. fy: how far down the screen.
-    // s: size, r: tilt, py: how far it drops out of its row on phones. right-side ones stay above the create button.
-    const miniSpots = [
-      { fx: 0.62, fy: 0.02, s: 76, deg: 340, py: 0 },
-      { fx: 0.25, fy: 0.06, s: 66, deg: 75, py: 12 },
-      { fx: 0.12, fy: 0.30, s: 88, deg: 160, py: -2 },
-      { fx: 0.88, fy: 0.36, s: 72, deg: 235, py: 10 },
-      { fx: 0.85, fy: 0.56, s: 64, deg: 30, py: 8 },
-      { fx: 0.15, fy: 0.72, s: 84, deg: 285, py: 0 },
-      { fx: 0.30, fy: 0.88, s: 70, deg: 120, py: 12 },
-    ];
-    const minis = names.map((name, i) => {
-      const slug = name.replace(/ /g, '-');
-      const m = this.miniHibiscus(miniSpots[i].deg);
-      return { i, name, ...miniSpots[i], href: 'art.html#' + slug, gl: m.gl, petalD: m.petalD, centerD: m.centerD, fill: craftColors[i], center: craftColors[i] === '#F2A71B' ? '#C2266B' : '#F2A71B' };
-    }).filter((m) => strung.includes(m.name));
+    const revealedFlowers = new Map(this.crafts.map((craft) => [s.reveals[craft.name], craft]).filter(([id]) => id));
     const seg = (selected) => ({ bg: selected ? '#2F5D3A' : 'transparent', fg: selected ? '#F2E8CF' : '#2F5D3A' });
     return {
-      patternD: this.patternD || (this.patternD = this.buildPattern()),
+      patternD: this.onGarden ? (this.patternD ??= this.buildPattern()) : '',
       pressD: stamps.map((st, i) => this.stampPath(st, stamps[i - 1])).join(''),
       page, sp, pv, pd,
-      art, beadShapeD, beadFacetD,
-      minisL: minis.filter((m) => m.i % 2 === 0),
-      minisR: minis.filter((m) => m.i % 2 === 1),
-      allStrung: strung.length === 7,
-      notAllStrung: strung.length !== 7,
+      art, centerRadius, ringD, ringGl: this.gloss(ringD), beadShapeD, beadFacetD,
+      flowerTop: this.flowerGeo.top,
+      flowerHeight: this.flowerGeo.H,
+      flowerCenterY: this.r1((this.flowerGeo.cy - this.flowerGeo.top) / this.flowerGeo.H * 100),
+      homeFlowers: s.homeFlowers.map((flower) => {
+        const craft = revealedFlowers.get(flower.id);
+        return craft ? {
+          ...flower, ...craft, revealed: true,
+          href: 'art.html#' + craft.name.replace(/ /g, '-'),
+          centerColor: craft.color === '#F2A71B' ? '#C2266B' : '#F2A71B',
+        } : { ...flower, revealed: false };
+      }),
+      revealedCraft: strung.length ? strung[strung.length - 1] + ' revealed' : '',
+      allStrung,
+      homePatternHeight: s.homePatternHeight,
       pickGl: this.gloss(this.ell(50, 50, 44, 44, 0)),
-      cursor: mode !== 'string' && embossOn ? 'crosshair' : 'auto',
-      ctrlOpen, embossOn, size, planted, stemOn,
+      ctrlOpen, embossOn, embossing, placingSwirl, size, planted, stemOn,
       embossMode: mode === 'emboss',
       flowerMode: mode === 'flower',
       stringMode: mode === 'string',
@@ -627,19 +715,19 @@ class Component extends DCLogic {
       signSpace: isSigning ? "45vh" : "0px",
       notSigning: !signing,
       hasPending: !!piece,
-      gCursor: piece ? 'crosshair' : 'auto',
+      gCursor: piece ? 'crosshair' : 'var(--leaf-cursor)',
       gTouch: piece ? 'none' : 'auto',
       modes: [['flower', 'flower'], ['string', 'freestyle'], ['emboss', 'emboss']].map(([id, label]) => ({
         label, selected: id === mode, ...seg(id === mode),
-        pick: () => this.setState({ mode: id, signing: false, signError: '', stringNote: '' })
+        pick: () => this.setState({ mode: id, embossOn: id === mode && embossOn, placingSwirl: false, signing: false, signError: '', stringNote: '' })
       })),
       onLabel: embossOn ? 'embossing is on' : 'embossing is off',
       onBg: embossOn ? '#2F5D3A' : 'transparent',
       onFg: embossOn ? '#F2E8CF' : '#2F5D3A',
-      addLabel: shape === 'Freestyle' ? 'draw a swirl for me' : shape === 'Dots' ? 'press a dot for me' : 'press a flower for me',
+      addLabel: placingSwirl ? 'cancel swirl' : shape === 'Freestyle' ? 'draw a swirl for me' : shape === 'Dots' ? 'press a dot for me' : 'press a flower for me',
       shapes: [['Freestyle', 'freestyle'], ['Flowers', 'flowers'], ['Dots', 'dots']].map(([id, label]) => ({
         label, selected: id === shape, ...seg(id === shape),
-        pick: () => this.setState({ shape: id })
+        pick: () => this.setState({ shape: id, placingSwirl: false })
       })),
       previewLabel: 'preview: ' + this.describe({ ...flower, stemOn }),
       parts: [['petal', 'petals'], ['inner', 'inner'], ['center', 'center']].map(([id, label]) => ({
@@ -793,23 +881,18 @@ class Component extends DCLogic {
       hasMakers: garden.length > 0,
       noMakers: garden.length === 0,
       makers: garden.map((g, i) => ({ n: i + 1, ...this.marker(i), name: g.maker, url: g.site, hasUrl: !!g.site, noUrl: !g.site })),
-      toggleCtrl: () => this.setState({ ctrlOpen: !ctrlOpen }),
+      toggleCtrl: () => this.setState({ ctrlOpen: !ctrlOpen, embossOn: false, placingSwirl: false }),
       toggleOn: () => this.setState({ embossOn: !embossOn }),
       changeSize: (e) => this.setState({ size: Number(e.target.value) }),
       addOne: (e) => {
+        if (shape === 'Freestyle') {
+          this.setState({ placingSwirl: !placingSwirl });
+          return;
+        }
         const root = e.currentTarget.closest('[data-root]');
         this.strokeId += 1;
         const startX = Math.round(Math.random() * root.offsetWidth);
         const startY = Math.round(Math.random() * root.offsetHeight);
-        if (shape === 'Freestyle') {
-          const swirl = [];
-          for (let t = 0; t <= 36; t++) {
-            const a = t * 0.45;
-            swirl.push([Math.round(startX + t * 2.2 * Math.cos(a)), Math.round(startY + t * 2.2 * Math.sin(a)), size, shape, this.strokeId]);
-          }
-          this.setState({ stamps: [...stamps, ...swirl].slice(-1200) });
-          return;
-        }
         this.addStamp(startX, startY);
       },
       undo: () => {
@@ -817,31 +900,32 @@ class Component extends DCLogic {
         this.setState({ stamps: stamps.filter((st) => st[4] !== lastStroke) });
       },
       clearAll: () => this.setState({ stamps: [] }),
+      clickBackground: (e) => {
+        if (placingSwirl && isEmbossBackground(e.target)) this.placeSwirl(...this.stampPoint(e));
+      },
       startPress: (e) => {
-        const tool = mode !== 'string' && embossOn ? 'emboss' : null;
-        if (!tool || e.target.closest('button, a, p, h1, h2, h3, input, label, .panel, .ctrl, .garden, .menu')) return;
-        this.tool = tool;
+        if (!embossing || placingSwirl || e.button !== 0 || e.target.closest('.garden') || !isEmbossBackground(e.target)) return;
         this.pressing = true;
         this.strokeId += 1;
-        this.addFromEvent(e);
+        this.addStamp(...this.stampPoint(e));
       },
       movePress: (e) => {
-        if (!this.pressing) return;
+        if (!embossing || !this.pressing) return;
         if (window.getSelection) window.getSelection().removeAllRanges();
-        this.addFromEvent(e);
+        this.addStamp(...this.stampPoint(e));
       },
       endPress: () => { this.pressing = false; },
-      beads: names.map((name, i) => {
+      beads: this.crafts.map(({ name, color }, i) => {
         const isStrung = strung.includes(name);
         const p = this.flowerSpot(i, isStrung);
         return {
           name, selected: isStrung,
-          aria: isStrung ? name.toLowerCase() + ', strung on the flower' : 'a loose bead, ' + (i + 1) + ' of 7. string it',
+          aria: isStrung ? name + ', strung on the flower' : 'a loose bead, ' + (i + 1) + ' of ' + craftCount + '. string it',
           x: p.x, y: p.y, gl: this.gloss(this.ell(50, 50, 44, 44, 0)),
           w: 7,
-          fill: craftColors[i],
+          fill: color,
           ring: 'none',
-          pick: () => { if (!isStrung) this.setState({ strung: [...strung, name] }); }
+          pick: (e) => this.stringBead(name, e.currentTarget.closest('[data-root]'))
         };
       })
     };

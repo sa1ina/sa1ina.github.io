@@ -35,12 +35,11 @@
 
 // with no bar at the bottom, short labels (names, headings, the flower count) step out of sight while they'd sit under a floating button.
 (function () {
-  if (document.body.getAttribute('data-page') !== 'garden' && document.getElementById('app')) return; // the homepage places its own labels
   var waiting = 0;
   function tuck() {
     waiting = 0;
     var buttons = Array.prototype.map.call(document.querySelectorAll('.menu summary, .menu[open] .menu-list, .ctrl > button'), function (b) { return b.getBoundingClientRect(); });
-    document.querySelectorAll('main :is(h1, h2, h3, p, li)').forEach(function (el) {
+    document.querySelectorAll('main :is(h1, h2, h3, p:not(.hint), li), .craft-flower a span').forEach(function (el) {
       if (el.closest('.topbar, .ctrl, .menu')) return;
       var box = el.getBoundingClientRect(), hide = false;
       if (box.height && box.height <= 70 && box.bottom > 0 && box.top < window.innerHeight) {

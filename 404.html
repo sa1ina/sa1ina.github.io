@@ -17,7 +17,7 @@
   .lost svg { display: block; margin: 8px auto 20px; }
 </style>
 </head>
-<body>
+<body data-page="static">
 <header class="top">
 <a class="name" href="/index.html">salina</a>
 <details class="menu"><summary>menu<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary>
@@ -42,6 +42,10 @@
 <p>the page you were looking for isn't here.</p>
 <p><a class="button" href="/index.html">back to the homepage</a></p>
 </main>
+<!-- the beaded string and create something! are drawn in here by js/home.js -->
+<div id="app"></div>
+<script src="/js/renderer.js"></script>
+<script src="/js/home.js"></script>
 <script src="/js/menu.js"></script>
 </body>
 </html>

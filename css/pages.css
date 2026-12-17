@@ -103,3 +103,61 @@ body { padding-bottom: 76px; }
 .steps li { display: flex; flex-direction: column; gap: 8px; text-align: center; font-weight: 700; }
 .slot { min-height: 220px; box-sizing: border-box; padding: 20px; display: flex; align-items: center; justify-content: center; border: 3px solid #2F5D3A; border-radius: 18px; background: #F2E8CF; }
 .slot.done { background: #7D6B91; color: #fff; }
+
+/* ---- the beaded string and create something!, drawn by js/home.js into #app ---- */
+body { position: relative; min-height: 100svh; box-sizing: border-box; }
+#app { position: absolute; inset: 0; }
+#app [data-root] { height: 100%; min-height: 0 !important; background: none !important; }
+body[data-page] > main { position: relative; z-index: 1; }
+body[data-page] > .top { pointer-events: none; }
+body[data-page] > .top :is(.name, .menu) { pointer-events: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.page-string { --head: 28px; position: absolute; left: 0; top: calc(var(--head) + 1.05 * clamp(44px, 6vw, 76px) - 220px); width: 100%; height: 470px; overflow: hidden; pointer-events: none; }
+.string-thread { fill: none; stroke: #2F5D3A; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.gs { fill: #2F5D3A; opacity: .28; }
+.gr1 { fill: #2F5D3A; fill-rule: evenodd; opacity: .34; }
+.gr2 { fill: #2F5D3A; fill-rule: evenodd; opacity: .2; }
+.gg { fill: #fff; opacity: .2; }
+.gh { fill: #fff; opacity: .92; }
+.ghole { fill: #2F5D3A; opacity: .45; }
+/* embossing presses over the card as well, as there's little background beside it. links still work. */
+.press { z-index: 2; }
+[data-embossing="true"], [data-placing-swirl="true"] { cursor: crosshair; }
+body:has([data-embossing="true"], [data-placing-swirl="true"]) > main { pointer-events: none; }
+body:has([data-embossing="true"], [data-placing-swirl="true"]) > main a { pointer-events: auto; }
+.ctrl { right: 20px; bottom: 20px; z-index: 30 !important; }
+.ctrl > button { gap: 8px; min-height: 44px; padding: 0 14px; font: inherit; }
+input:focus-visible { outline: 1.5px dashed #2F5D3A; outline-offset: 3px; }
+@media (max-width: 560px) {
+  .top { padding-top: 50px; }
+  .page-string { --head: 50px; }
+  .menu { left: 12px; bottom: 12px; }
+  .menu-list { min-height: 36px; font-size: clamp(12px, 3.7vw, 15px); }
+  .menu-list a { padding: 4px clamp(4px, 1.7vw, 7px); }
+  .ctrl { right: 12px; bottom: 12px; }
+  .menu summary, .ctrl > button { gap: 5px; min-height: 36px; padding-inline: 9px; font-size: clamp(13px, 4.1vw, 15px); white-space: nowrap; }
+  .menu summary svg { width: 10px; height: 10px; }
+  .ctrl > button svg { width: 14px; height: 14px; flex: none; }
+}
+@media (max-width: 560px) and (max-height: 570px) {
+  .top { padding-top: 30px; }
+  .page-string { --head: 30px; }
+}
+@media (max-width: 680px) {
+  body:has(.menu[open]) :is(.menu summary, .ctrl > button) { width: 36px; padding: 0; gap: 0; justify-content: center; font-size: 0; white-space: nowrap; }
+}
+/* above phone size the cards leave room for the string: its hanging loop beside them, its little loops over them */
+@media (min-width: 560.02px) {
+  body[data-page] > main { --name: clamp(44px, 6vw, 76px); width: calc(100% - 2 * var(--name) - 32px); margin-inline: auto; }
+  body.art-page > main { margin-top: calc(var(--name) * .84); }
+}
+@media (min-width: 560.02px) and (max-width: 1119.98px) {
+  body[data-page] > main { margin-top: calc(var(--name) * .84); }
+}
+/* salina's bottom string lies along the end of every page, with room left for it under the card */
+.bottom-string { position: absolute; left: 0; bottom: 0; width: 100%; height: 240px; overflow: hidden; pointer-events: none; }
+body[data-page] { padding-bottom: 150px; }
+@media (max-width: 560px) {
+  .bottom-string { height: 200px; }
+  body[data-page] { padding-bottom: 126px; }
+}

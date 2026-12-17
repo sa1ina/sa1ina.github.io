@@ -32,3 +32,33 @@
     });
   });
 })();
+
+// with no bar at the bottom, short labels (names, headings, the flower count) step out of sight while they'd sit under a floating button.
+(function () {
+  if (document.body.getAttribute('data-page') !== 'garden' && document.getElementById('app')) return; // the homepage places its own labels
+  var waiting = 0;
+  function tuck() {
+    waiting = 0;
+    var buttons = Array.prototype.map.call(document.querySelectorAll('.menu summary, .menu[open] .menu-list, .ctrl > button'), function (b) { return b.getBoundingClientRect(); });
+    document.querySelectorAll('main :is(h1, h2, h3, p, li)').forEach(function (el) {
+      if (el.closest('.topbar, .ctrl, .menu')) return;
+      var box = el.getBoundingClientRect(), hide = false;
+      if (box.height && box.height <= 70 && box.bottom > 0 && box.top < window.innerHeight) {
+        var range = document.createRange();
+        range.selectNodeContents(el);
+        hide = Array.prototype.some.call(range.getClientRects(), function (r) {
+          if (r.width < 2) return false; // the hidden words for screen readers
+          return buttons.some(function (b) { return r.right > b.left - 2 && r.left < b.right + 2 && box.bottom > b.top - 2 && box.top < window.innerHeight; });
+        });
+      }
+      if (hide === el.hasAttribute('data-tucked')) return;
+      if (hide) el.setAttribute('data-tucked', ''); else el.removeAttribute('data-tucked');
+    });
+  }
+  function later() { waiting = waiting || requestAnimationFrame(tuck); }
+  window.addEventListener('scroll', later, { passive: true });
+  window.addEventListener('resize', later);
+  new MutationObserver(later).observe(document.body, { subtree: true, childList: true, attributes: true });
+  if (document.fonts) document.fonts.ready.then(later);
+  later();
+})();

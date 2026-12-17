@@ -31,14 +31,14 @@
 </div>
 </sc-if>
 <svg aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none">
-<path d="{{pressD}}" fill="#C9BB95" transform="translate(1.5 1.5)"></path>
-<path d="{{pressD}}" fill="#FFFBEF" transform="translate(-1.5 -1.5)"></path>
+<path d="{{pressD}}" fill="#C9BB95" transform="translate(0.75 0.75)"></path>
+<path d="{{pressD}}" fill="#FFFBEF" transform="translate(-0.75 -0.75)"></path>
 <path d="{{pressD}}" fill="#F2E8CF"></path>
 </svg>
 <div class="page-content" style="position: relative; max-width: 1280px; margin: 0 auto; padding: 28px clamp(20px, 5vw, 64px) 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
 <main style="display: flex; flex-direction: column; gap: 16px">
 <div class="topbar" style="margin-bottom: 16px">
-<h1 style="grid-column: 2; margin: 0; font-family: 'Fraunces', serif; font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 1; font-size: clamp(44px, 6vw, 76px); line-height: 1.05; color: #7D6B91"><a href="index.html" style="color: inherit; text-decoration: none">salina</a></h1>
+<h1 style="grid-column: 2; margin: 0; font-family: 'Fraunces', serif; font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 1; font-size: clamp(44px, 6vw, 76px); line-height: 1.05; color: #7D6B91"><a href="index.html" style="color: inherit; text-decoration: none">{{siteName}}</a></h1>
 <details class="menu"><summary>menu<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary>
 <nav aria-label="main" class="menu-list">
 <a href="index.html" aria-current="{{homeCurrent}}">home</a>
@@ -86,9 +86,15 @@
 <p class="hint" data-hidden="{{allStrung}}"><svg aria-hidden="true" viewBox="0 0 100 100" style="flex: none; overflow: visible"><path class="gs" d="{{pickGl.sh}}"></path><path d="{{beadShapeD}}" fill="#F2A71B"></path><path class="ghole" d="{{pickGl.ho}}"></path><path class="gr1" d="{{pickGl.r1}}"></path><path class="gr2" d="{{pickGl.r2}}"></path><path class="gg" d="{{pickGl.gw}}"></path><path class="gh" d="{{pickGl.hi}}"></path></svg>click on a loose bead to string it</p>
 </sc-if>
 <sc-if value="{{onGarden}}" hint-placeholder-val="{{ false }}">
-<section id="garden" class="garden" aria-labelledby="garden-h" style="display: flex; flex-direction: column; gap: 12px; padding-top: 24px">
+<section id="garden" class="garden" aria-labelledby="garden-h" style="display: flex; flex-direction: column; gap: 12px; padding-top: 8px">
+<svg class="garden-string" aria-hidden="true" focusable="false">
+<path class="string-thread" d="{{gardenString.thread}}"></path>
+<path class="gs" d="{{gardenString.gl.sh}}"></path>
+<sc-for list="{{gardenString.beads}}" as="bd"><path d="{{bd.d}}" fill="{{bd.fill}}"></path></sc-for>
+<path class="gr1" d="{{gardenString.gl.r1}}"></path><path class="gr2" d="{{gardenString.gl.r2}}"></path><path class="gg" d="{{gardenString.gl.gw}}"></path><path class="gh" d="{{gardenString.gl.hi}}"></path>
+</svg>
 <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
-<h2 id="garden-h" style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; color: #7D6B91">community garden</h2>
+<h2 id="garden-h" style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; color: #698F3F">community garden</h2>
 </div>
 <div class="garden-plot" onPointerDown="{{gDown}}" onPointerMove="{{gMove}}" onPointerUp="{{gUp}}" onPointerLeave="{{gUp}}" onPointerCancel="{{gUp}}" style="position: relative; align-self: center; width: 66.666%; min-width: min(100%, 320px); aspect-ratio: 6 / 5; box-sizing: border-box; border: 3px solid #2F5D3A; border-radius: 18px; background: #FBF7EA; overflow: hidden; cursor: {{gCursor}}; touch-action: {{gTouch}}">
 <svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 30px; pointer-events: none"><path d="M0 18c120-14 240 10 380 2s260-16 380-4 180 10 240 4V40H0z" fill="#4F6E2E"></path></svg>
@@ -209,13 +215,13 @@ create something!
 
 <sc-if value="{{embossMode}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{toggleOn}}" aria-pressed="{{embossOn}}" style="min-height: 44px; border: 2px solid #2F5D3A; border-radius: 10px; background: {{onBg}}; color: {{onFg}}; font: inherit; font-weight: 700; cursor: pointer">{{onLabel}}</button>
-<div role="group" aria-label="stamp shape" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-<sc-for list="{{shapes}}" as="s" hint-placeholder-count="3">
+<div role="group" aria-label="stamp shape" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{shapes}}" as="s" hint-placeholder-count="2">
 <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.selected}}" style="min-height: 44px; padding: 0; border: 2px solid #2F5D3A; border-radius: 10px; background: {{s.bg}}; color: {{s.fg}}; font: inherit; font-weight: 700; cursor: pointer">{{s.label}}</button>
 </sc-for>
 </div>
 <label for="emboss-size" style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700">size
-<input id="emboss-size" type="range" min="3" max="10" step="1" value="{{size}}" onChange="{{changeSize}}" style="flex: 1; min-width: 0; accent-color: #2F5D3A">
+<input id="emboss-size" type="range" min="1.5" max="5" step="any" value="{{size}}" onChange="{{changeSize}}" style="flex: 1; min-width: 0; accent-color: #2F5D3A">
 </label>
 <button type="button" onClick="{{addOne}}" style="min-height: 44px; border: 2px solid #2F5D3A; border-radius: 10px; background: transparent; color: #2F5D3A; font: inherit; font-weight: 700; cursor: pointer">{{addLabel}}</button>
 <sc-if value="{{placingSwirl}}">

@@ -50,10 +50,11 @@ class Component extends DCLogic {
       + flower.lines.map((line) => this.threadOf(line.slice(0, -2))).join('');
     return { petals, center: this.circlePath(x, y, 12) + this.circlePath(x, y, 5) };
   }
-  backgroundFlowers() {
+  // more columns and rows are added around the usual 6 by 6 when the pattern has to cover a bigger area
+  backgroundFlowers(extraCols = 0, rows = 6) {
     const flowers = [];
-    for (let row = 0; row < 6; row++) {
-      for (let col = 0; col < 6; col++) {
+    for (let row = 0; row < rows; row++) {
+      for (let col = -extraCols; col < 6 + extraCols; col++) {
         const x = 70 + col * 270 - (row % 2 ? 135 : 0);
         const y = 110 + row * 250;
         const angle = (row * 97 + col * 143 + row * col * 41 + 20) % 360;
@@ -67,6 +68,200 @@ class Component extends DCLogic {
       const flower = this.embossedFlower(x, y, angle);
       return flower.petals + flower.center;
     }).join('');
+  }
+  // ---- salina's hand-drawn string in the garden ----
+  // the two drawings, as x y points: computers were drawn on a 1280 wide screen, phones on a 375 wide one.
+  drawnString = {
+    pc: '-2000 250 -1840 249.4 -1680 247.7 -1520 245 -1360.1 241.5 -1200.1 237.5 -1040.2 233.1 -880.2 228.7 -720.3 224.5 -560.3 220.7 -400.4 217.6 -240.4 215.3 -80.4 214.1 -4.4 213.9 -0.4 213.9 3.6 213.9 7.6 213.9 11.6 213.7 15.6 213.4 19.6 212.9 23.5 212.3 27.4 211.5 31.3 210.6 35.2 209.6 39 208.4 42.8 207.1 46.5 205.7 50.2 204.1 53.9 202.5 57.5 200.7 61 198.9 64.5 197 68 195 71.4 193 74.8 190.8 78.2 188.6 81.5 186.4 84.7 184 87.9 181.6 90.9 179 93.9 176.3 96.8 173.6 99.7 170.8 102.4 167.8 105 164.8 107.4 161.6 109.8 158.4 112 155.1 114.1 151.7 116.1 148.2 118 144.7 119.8 141.1 121.5 137.5 123 133.8 124.4 130 125.7 126.2 126.7 122.4 127.5 118.5 128 114.5 128.1 110.5 127.9 106.5 127.2 102.6 126.1 98.7 124.5 95.1 122.4 91.7 119.7 88.7 116.3 86.7 112.4 86.1 108.6 87.1 105.3 89.4 102.6 92.4 100.4 95.7 98.5 99.2 97 102.9 95.9 106.8 95.3 110.7 95.2 114.7 95.5 118.7 96.2 122.6 97.4 126.5 99.2 130.1 101.5 133.3 104.2 136.2 107.3 138.8 110.6 141.1 114.1 143 117.7 144.6 121.5 145.8 125.5 146.6 129.4 146.8 133.4 146.5 137.4 145.8 141.2 144.8 144.9 143.3 148.5 141.6 152 139.6 155.3 137.2 158.3 134.6 161.2 131.9 163.9 128.9 166.5 125.9 169.1 122.9 171.6 119.7 174.1 116.6 176.6 113.5 179.2 110.4 181.9 107.5 184.6 104.6 187.5 101.8 190.5 99.2 193.6 96.7 196.8 94.3 200.1 92 203.5 89.9 207 87.9 210.6 86.2 214.3 84.6 218 83 221.7 81.6 225.5 80.3 229.3 79 233.1 77.9 237 76.8 240.8 75.8 244.8 75 248.7 74.3 252.7 73.9 256.7 73.6 260.7 73.5 264.7 73.6 268.6 73.9 272.6 74.3 276.6 75 280.5 75.7 284.4 76.6 288.3 77.6 292.1 78.7 296 79.7 299.8 80.7 303.7 81.8 307.6 82.8 311.5 83.7 315.4 84.6 319.3 85.4 323.2 86.2 327.2 86.7 331.2 87.2 335.1 87.3 339.1 87.2 343.1 86.9 347.1 86.3 351 85.4 354.8 84.3 358.6 83 362.4 81.6 366.1 80.1 369.7 78.5 373.3 76.8 376.9 75 380.5 73.2 384.1 71.4 387.7 69.7 391.3 67.9 394.9 66.2 398.5 64.5 402.2 62.9 405.9 61.5 409.7 60.3 413.6 59.3 417.5 58.5 421.5 57.8 425.4 57.2 429.4 56.8 433.4 56.7 437.4 56.9 441.3 57.5 445.2 58.6 448.9 60.2 452.4 62.1 455.6 64.5 458.6 67.1 461.3 70 463.8 73.2 466 76.5 467.9 80 469.2 83.8 469.6 87.8 469.1 91.7 467.6 95.4 465.1 98.5 461.8 100.8 458.1 102.1 454.1 102.2 450.3 100.9 447.5 98.1 445.9 94.5 445.7 90.5 446.5 86.6 448.1 83 450.3 79.6 453 76.6 455.9 73.9 459.2 71.6 462.6 69.6 466.2 67.8 469.9 66.3 473.8 65.1 477.6 64.1 481.6 63.4 485.5 62.9 489.5 62.7 493.5 62.7 497.5 62.8 501.5 63 505.5 63.3 509.5 63.8 513.4 64.4 517.4 65.1 521.3 65.9 525.2 66.7 529.1 67.6 533 68.5 536.9 69.4 540.8 70.3 544.7 71.3 548.6 72.2 552.5 73.1 556.4 74 560.3 74.8 564.2 75.6 568.1 76.4 572.1 77 576 77.6 580 78.1 584 78.5 588 78.8 592 79 596 78.9 600 78.7 603.9 78.3 607.9 77.6 611.8 76.7 615.6 75.5 619.3 74.1 622.9 72.3 626.4 70.3 629.7 68 632.8 65.6 635.8 62.9 638.6 60 641.2 57 643.7 53.9 646 50.6 648.3 47.4 650.8 44.2 653.6 41.4 656.7 38.8 659.9 36.4 663.2 34.2 666.6 32.2 670.1 30.2 673.7 28.4 677.3 26.6 680.9 24.9 684.6 23.3 688.3 21.8 692 20.3 695.7 18.9 699.5 17.6 703.3 16.3 707.1 15.1 710.9 14 714.8 12.9 718.7 11.8 722.5 10.9 726.4 10 730.3 9.1 734.3 8.3 738.2 7.6 742.2 7 746.1 6.4 750.1 6 754.1 5.5 758 5.2 762 4.9 766 4.7 770 4.5 774 4.4 778 4.4 782 4.5 786 4.7 790 4.9 794 5.2 798 5.7 801.9 6.2 805.9 6.8 809.8 7.6 813.7 8.6 817.5 9.8 821.3 11.2 825 12.7 828.6 14.4 832.1 16.3 835.6 18.3 838.9 20.4 842.2 22.7 845.5 25.1 848.6 27.6 851.6 30.2 854.6 32.9 857.4 35.7 860.2 38.6 862.8 41.6 865.4 44.7 867.9 47.8 870.3 51 872.6 54.2 874.9 57.5 877 60.9 878.9 64.4 880.6 68 882.2 71.7 883.5 75.5 884.6 79.3 885.4 83.3 885.9 87.2 886 91.2 885.7 95.2 884.9 99.1 883.6 102.9 881.8 106.5 879.6 109.8 876.6 112.5 872.9 113.7 869.4 112 868.4 108.2 869.5 104.4 871.7 101 874.6 98.3 878 96.2 881.6 94.4 885.3 92.9 889 91.6 892.9 90.5 896.8 89.7 900.7 89 904.7 88.6 908.7 88.3 912.7 88.2 916.7 88.3 920.7 88.5 924.7 88.9 928.6 89.4 932.6 90.1 936.5 90.9 940.4 91.9 944.3 92.9 948.1 94.1 951.8 95.5 955.5 97 959.2 98.6 962.8 100.4 966.3 102.3 969.8 104.3 973.3 106.2 976.8 108.1 980.4 109.9 984 111.6 987.7 113.1 991.5 114.4 995.3 115.6 999.1 116.8 1002.9 118 1006.7 119.2 1010.5 120.5 1014.3 121.8 1018.1 123.2 1021.8 124.6 1025.5 126 1029.3 127.5 1032.9 129 1036.6 130.6 1040.3 132.2 1043.9 133.9 1047.6 135.6 1051.2 137.3 1054.8 139 1058.4 140.7 1062 142.5 1065.6 144.3 1069.1 146.1 1072.7 147.9 1076.3 149.7 1079.8 151.5 1083.4 153.3 1086.9 155.2 1090.5 157.1 1094 159 1097.5 160.9 1101 162.8 1104.5 164.8 1107.9 166.9 1111.3 168.9 1114.7 171.1 1118 173.4 1121.2 175.7 1124.3 178.2 1127.4 180.8 1130.3 183.5 1133.1 186.4 1135.7 189.4 1138.2 192.6 1140.5 195.9 1142.7 199.2 1144.8 202.6 1146.7 206.1 1148.6 209.7 1150.3 213.3 1151.9 216.9 1153.3 220.7 1154.7 224.4 1155.8 228.3 1156.8 232.1 1157.5 236.1 1157.9 240.1 1158.1 244 1157.8 248 1157.1 252 1155.9 255.8 1154.2 259.4 1152 262.7 1149.2 265.6 1146.1 268.2 1142.8 270.3 1139.2 272.1 1135.5 273.6 1131.7 274.7 1127.8 275.6 1123.8 276.3 1119.8 276.6 1115.8 276.4 1111.9 275.8 1108 274.7 1104.3 273.3 1100.8 271.4 1097.4 269.2 1094.4 266.6 1091.7 263.7 1089.4 260.4 1087.5 256.9 1085.9 253.2 1084.8 249.4 1084.1 245.4 1083.8 241.4 1083.9 237.4 1084.3 233.5 1085 229.5 1086 225.6 1087.2 221.8 1088.6 218.1 1090.2 214.4 1092 210.9 1093.9 207.3 1095.9 203.9 1098.1 200.5 1100.3 197.2 1102.7 194 1105.1 190.8 1107.7 187.8 1110.5 184.9 1113.3 182.1 1116.3 179.3 1119.2 176.7 1122.3 174 1125.3 171.5 1128.4 168.9 1131.5 166.4 1134.7 163.9 1137.8 161.5 1141 159.1 1144.2 156.7 1147.4 154.3 1150.6 151.9 1153.8 149.5 1157 147 1160.2 144.6 1163.3 142.2 1166.5 139.7 1169.6 137.2 1172.7 134.7 1175.8 132.1 1178.8 129.5 1181.8 126.8 1184.8 124.2 1187.7 121.4 1190.5 118.6 1193.3 115.7 1196 112.8 1198.6 109.8 1201.2 106.7 1203.7 103.6 1206.1 100.4 1208.4 97.1 1210.6 93.8 1212.8 90.4 1214.9 87 1216.9 83.5 1218.8 80.1 1220.7 76.5 1222.6 73 1224.4 69.4 1226.2 65.8 1227.8 62.2 1229.4 58.5 1230.9 54.8 1232.3 51.1 1233.7 47.3 1234.9 43.5 1236 39.7 1237 35.8 1237.8 31.9 1238.5 27.9 1239 24 1239.4 20 1239.8 16 1240.1 12 1240.4 8 1240.7 4 1241 0 1241.3 -3.9 1241.6 -7.9 1241.8 -11.9 1241.9 -15.9 1242 -19.9 1242.1 -23.9 1242.3 -27.9 1242.4 -31.9 1242.5 -35.9 1242.6 -39.9 1242.6 -43.9 1242.7 -47.9 1242.7 -51.9 1242.7 -55.9 1242.8 -59.9 1242.8 -63.9 1242.8 -67.9 1242.9 -71.9 1242.9 -75.9 1242.9 -79.9 1243 -83.9 1243 -87.9 1243 -91.9 1243.1 -95.9 1243.1 -99.9 1243.1 -103.9 1243.2 -107.9 1243.2 -111.9 1243.2 -115.9 1243.3 -119.9 1243.3 -123.9 1243.3 -127.9 1243.4 -131.9 1243.4 -135.9 1243.4 -139.9 1243.5 -143.9 1243.5 -147.9 1243.5 -150',
+    phone: '-9 -22 -7.9 -19.2 -6.8 -16.4 -5.7 -13.6 -4.5 -10.9 -3.4 -8.1 -2.3 -5.3 -1.3 -2.5 -0.4 0.4 0.5 3.3 1.5 6.1 2.7 8.8 4.1 11.5 5.6 14.1 7.1 16.7 8.7 19.2 10.3 21.7 12 24.2 13.7 26.7 15.5 29.1 17.3 31.5 19.3 33.7 21.4 35.9 23.5 38 25.7 40 28.1 41.9 30.5 43.7 33 45.3 35.6 46.9 38.2 48.3 40.9 49.6 43.7 50.7 46.6 51.6 49.5 52.3 52.5 52.7 55.4 52.8 58.4 52.4 61.3 51.6 64.1 50.4 66.6 48.9 68.9 46.9 70.4 44.3 70.8 41.4 69.1 39 66.2 38.9 63.7 40.5 61.8 42.8 60.4 45.5 59.6 48.4 59.4 51.4 59.9 54.3 61.1 57 62.9 59.5 65 61.6 67.4 63.4 69.9 65.1 72.5 66.5 75.3 67.6 78.2 68.4 81.1 68.9 84.1 69.2 87.1 69.1 90.1 68.8 93 68.2 95.9 67.3 98.7 66.3 101.5 65.2 104.3 64 107 62.7 109.7 61.5 112.4 60.2 115.1 58.8 117.8 57.5 120.5 56.2 123.2 54.9 125.9 53.6 128.6 52.2 131.3 50.9 134 49.6 136.7 48.3 139.4 47.1 142.1 45.8 144.9 44.6 147.6 43.4 150.4 42.2 153.1 41.1 155.9 39.9 158.7 38.7 161.4 37.6 164.2 36.4 167 35.4 169.9 34.4 172.7 33.5 175.6 32.6 178.5 31.8 181.4 31 184.3 30.2 187.2 29.5 190.1 28.9 193.1 28.3 196 27.9 199 27.5 202 27.2 205 26.9 208 26.7 210.9 26.5 213.9 26.3 216.9 26.1 219.9 26 222.9 25.8 225.9 25.7 228.9 25.5 231.9 25.5 234.9 25.4 237.9 25.4 240.9 25.4 243.9 25.5 246.9 25.7 249.9 25.9 252.9 26.2 255.9 26.6 258.8 27 261.8 27.5 264.7 28.2 267.6 28.9 270.5 29.8 273.3 30.7 276.2 31.7 278.9 32.9 281.7 34.1 284.3 35.5 286.9 37 289.4 38.7 291.8 40.5 294 42.5 296.1 44.7 298 47 299.8 49.4 301.4 52 302.8 54.6 303.8 57.4 304.4 60.4 304.5 63.4 304 66.3 302.8 69.1 301.1 71.5 298.8 73.5 295.9 74.1 294.1 72.1 294.9 69.3 297 67.1 299.5 65.5 302.3 64.3 305.1 63.3 308 62.5 310.9 61.9 313.9 61.3 316.8 60.9 319.8 60.5 322.8 60.2 325.8 59.8 328.7 59.4 331.7 58.9 334.6 58.3 337.6 57.7 340.5 56.9 343.3 56 346.1 54.9 348.8 53.6 351.5 52.2 354 50.6 356.4 48.8 358.6 46.8 360.8 44.7 362.8 42.4 364.6 40.1 366.5 37.7 368.2 35.3 369.9 32.8 371.6 30.3 373.3 27.9 375 25.4 376.7 22.9 378.4 20.4 380 17.9 381.7 15.4 383.4 13 385.1 10.5 386.8 8 388.5 5.6 390.2 3.1 391.9 0.6 392 0.5'
+  };
+  // o is a bead, - is a missing one, repeated along the string. only ever one or two missing together.
+  beadGaps = 'oooooooooooooo-ooooooooooooooooooooo--ooooooooooo-ooooooooooooooooo--ooooooooooooooooooooooooo-oooooooo';
+  // finds the ink of a word where it sits on the screen: dist says how far a point is from the nearest letter, looking up to max away.
+  wordInk(el, box) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode()) && !node.nodeValue.trim());
+    if (!node) return null;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const rect = range.getBoundingClientRect(), css = getComputedStyle(node.parentElement);
+    if (!rect.width) return null;
+    const canvas = document.createElement('canvas'), pad = 12, k = 2; // k: how finely the letters are checked
+    canvas.width = Math.ceil((rect.width + pad * 2) * k);
+    canvas.height = Math.ceil((rect.height + pad * 2) * k);
+    const c = canvas.getContext('2d');
+    c.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily;
+    const word = node.nodeValue.trim(), m = c.measureText(word);
+    c.setTransform((k * rect.width) / m.width, 0, 0, k, pad * k, pad * k);
+    c.fillText(word, 0, m.fontBoundingBoxAscent ?? rect.height * 0.8);
+    const data = c.getImageData(0, 0, canvas.width, canvas.height).data, w = canvas.width, h = canvas.height;
+    const edge = [];
+    const ink = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] > 60;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (ink(x, y) && !(ink(x - 1, y) && ink(x + 1, y) && ink(x, y - 1) && ink(x, y + 1))) edge.push([x, y]);
+      }
+    }
+    const left = rect.left - box.left - pad, top = rect.top - box.top - pad;
+    let dot = null; // the middle of the first i's dot: the highest bit of ink in that letter
+    const at = node.nodeValue.indexOf('i');
+    if (at >= 0) {
+      range.setStart(node, at);
+      range.setEnd(node, at + 1);
+      const letter = range.getBoundingClientRect();
+      const from = Math.ceil((letter.left - box.left - left) * k) + 1, to = Math.floor((letter.right - box.left - left) * k) - 1;
+      const inked = (y) => { for (let x = from; x <= to; x++) if (ink(x, y)) return true; return false; };
+      let y0 = 0;
+      while (y0 < h && !inked(y0)) y0++;
+      let y1 = y0, x0 = Infinity, x1 = -Infinity;
+      while (y1 < h && inked(y1)) {
+        for (let x = from; x <= to; x++) if (ink(x, y1)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+        y1++;
+      }
+      if (x1 >= x0) dot = [left + (x0 + x1 + 1) / 2 / k, top + (y0 + y1) / 2 / k];
+    }
+    return {
+      dot,
+      dist: (x, y, max) => {
+        const px = (x - left) * k, py = (y - top) * k, far = max * k;
+        if (px < -far || py < -far || px > w + far || py > h + far) return Infinity;
+        if (ink(Math.floor(px), Math.floor(py))) return 0;
+        let best = far * far, found = false;
+        for (const [ex, ey] of edge) {
+          const d = (ex + 0.5 - px) ** 2 + (ey + 0.5 - py) ** 2;
+          if (d < best) { best = d; found = true; }
+        }
+        return found ? Math.sqrt(best) / k : Infinity;
+      }
+    };
+  }
+  // fits the drawing to the screen, takes out whatever would go behind a word, then strings on the beads.
+  buildGardenString(svg, title, heading) {
+    const box = svg.getBoundingClientRect(), phone = window.innerWidth <= 560, wide = document.documentElement.clientWidth;
+    const mid = !phone && window.innerWidth <= 820; // mid-size screens have smaller titles and a bigger garden, but the drawing stays the same size
+    const name = (mid ? Math.max(44, window.innerWidth * 0.06) : parseFloat(getComputedStyle(title).fontSize)) / 76; // the computer drawing grows and shrinks with the name
+    const middle = box.width / 2, below = 220; // below: how far the svg starts above the garden section
+    const nums = (phone ? this.drawnString.phone : this.drawnString.pc).split(' ').map(Number), drawn = [];
+    for (let i = 0; i < nums.length; i += 2) {
+      drawn.push(phone
+        ? [middle + ((nums[i] - 187.5) * wide) / 375, below - 96 + nums[i + 1]]
+        : [middle + (nums[i] - 640) * name, below + (nums[i + 1] - 108) * name]);
+    }
+    // on mid-size screens the hanging loop slides along the slope before it, to hang between the bigger garden and the screen's edge
+    if (mid) {
+      const plot = document.querySelector('.garden-plot').getBoundingClientRect();
+      const loopLeft = middle + (1083 - 640) * name, loopRight = middle + (1159 - 640) * name;
+      const slide = Math.max(plot.right - box.left + 8 - loopLeft, Math.min(0, middle + wide / 2 - 5 - loopRight));
+      const drop = Math.max(0, 5 - (box.top + window.scrollY + below + (4.3 - 108) * name)); // keeps the top of the arch on the screen
+      drawn.forEach((p, i) => {
+        const t = Math.min(1, Math.max(0, (nums[i * 2] - 905) / 170));
+        p[0] += slide * t * t * (3 - 2 * t);
+        p[1] += drop;
+      });
+    }
+    const nameInk = this.wordInk(title, box);
+    // on computers the beads come out of the i's dot, the same as with plain "salina": the start of the arch moves to the dot
+    if (!phone && nameInk && nameInk.dot) {
+      let start = 0, least = Infinity;
+      for (let i = 0; i < drawn.length; i++) {
+        const d = Math.hypot(nums[i * 2] - 645.8, nums[i * 2 + 1] - 51.2); // where the arch begins in the drawing
+        if (d < least) { least = d; start = i; }
+      }
+      const dx = nameInk.dot[0] - drawn[start][0], dy = nameInk.dot[1] - drawn[start][1];
+      drawn.forEach((p, i) => {
+        const x = nums[i * 2], t = Math.min(1, Math.max(0, x < 646 ? (x - 560) / 80 : (800 - x) / 148));
+        const weight = t * t * (3 - 2 * t);
+        p[0] += dx * weight;
+        p[1] += dy * weight;
+      });
+    }
+    // a point for every pixel of string, so the cuts land right at the letters
+    const line = [];
+    for (let i = 1; i < drawn.length; i++) {
+      const [a, b] = [drawn[i - 1], drawn[i]], steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+      if (Math.max(a[0], b[0]) < -20 || Math.min(a[0], b[0]) > box.width + 20) continue;
+      for (let j = 0; j < steps; j++) line.push([a[0] + ((b[0] - a[0]) * j) / steps, a[1] + ((b[1] - a[1]) * j) / steps]);
+    }
+    const bead = phone ? 2.1 : Math.max(1.8, 2.4 * name); // a little smaller on small screens, so the loops stay round
+    const air = 1.5; // the sliver of space left between the string and a letter
+    const words = [nameInk, this.wordInk(heading, box)].filter(Boolean);
+    const hidden = line.map(() => false);
+    for (const word of words) {
+      let first = -1, last = -1;
+      line.forEach(([x, y], i) => {
+        if (word.dist(x, y, air + 2) >= air) return;
+        if (first < 0) first = i;
+        last = i;
+      });
+      // where it comes out of the name, the thread touches the dot
+      if (!phone && word === nameInk) while (last > first && word.dist(line[last][0], line[last][1], 3) >= 0.7) last--;
+      if (first >= 0) hidden.fill(true, first, last + 1); // from the first letter it meets to the last
+    }
+    const pieces = [];
+    let piece = null;
+    line.forEach((p, i) => {
+      if (hidden[i]) { piece = null; return; }
+      if (!piece) pieces.push(piece = { pts: [], cut: i > 0 });
+      piece.pts.push(p);
+      piece.endCut = i + 1 < line.length && hidden[i + 1];
+    });
+    const clear = (x, y, room) => words.every((word) => word.dist(x, y, room + 2) >= room);
+    const placed = [], strung = [];
+    for (const { pts, cut, endCut } of pieces) {
+      if (pts.length < 2) continue;
+      // beads are counted out from the letters, so the bare bit of string beside them is always just one bead long
+      const fromEnd = endCut && !cut, found = [];
+      this.walk(fromEnd ? pts.slice().reverse() : pts, bead, placed, (x, y, r, s) => found.push({ x, y, s }), (x, y) => clear(x, y, bead + 0.8));
+      if (!found.length) continue;
+      const out = new Set(), bare = []; // out: beads taken off. bare: spots that already show some string.
+      if (cut || endCut) out.add(0);
+      if (cut && endCut) out.add(found.length - 1);
+      // where the string only passes over a word, it's the one bead nearest to it that comes off
+      if (pieces.length === 1 && words.length) {
+        let nearest = -1, least = Infinity;
+        found.forEach(({ x, y }, i) => {
+          const d = words[0].dist(x, y, 50);
+          if (d < least) { least = d; nearest = i; }
+        });
+        if (nearest >= 0) out.add(nearest);
+      }
+      bare.push(...out);
+      found.forEach(({ s }, i) => { if (i && s - found[i - 1].s > bead * 3.2) bare.push(i - 1, i); }); // where the string crosses itself
+      for (let i = 0; i < found.length;) {
+        let n = 0;
+        while (i + n < found.length && this.beadGaps[(i + n) % this.beadGaps.length] === '-') n++;
+        if (n && !bare.some((j) => j > i - 4 && j < i + n + 3)) for (let j = 0; j < n; j++) out.add(i + j);
+        i += n || 1;
+      }
+      found.forEach(({ x, y }, i) => { if (!out.has(i)) strung.push([x, y]); });
+    }
+    const colors = this.multiColors(), paths = colors.map(() => '');
+    strung.forEach(([x, y], i) => { paths[i % colors.length] += this.beadPath(x, y, bead); });
+    const all = paths.join(''), gl = this.gloss(all);
+    this.glossCache.delete('0|' + all); // a new string is made at every screen size, so don't keep the old ones
+    return { thread: pieces.map(({ pts }) => this.threadOf(pts)).join(''), beads: colors.map((fill, i) => ({ fill, d: paths[i] })), gl };
+  }
+  // redraws the string whenever the words move: a new screen size, or the fonts arriving
+  async followString() {
+    const svg = document.querySelector('.garden-string'), title = document.querySelector('.topbar h1'), heading = document.getElementById('garden-h');
+    if (!svg || !title || !heading) return;
+    try { await Promise.all([document.fonts.load("500 76px 'Fraunces'"), document.fonts.load("400 40px 'Young Serif'")]); } catch (e) { /* the backup fonts work too */ }
+    let last = '', waiting = 0;
+    const draw = () => {
+      waiting = 0;
+      const box = svg.getBoundingClientRect();
+      const key = [window.innerWidth, ...[title.firstElementChild || title, heading, document.querySelector('.garden-plot')].flatMap((el) => { const r = el.getBoundingClientRect(); return [r.left - box.left, r.top - box.top, r.width, r.height]; })].map(Math.round).join();
+      if (!box.width || key === last) return;
+      last = key;
+      this.setState({ gardenString: this.buildGardenString(svg, title, heading) });
+    };
+    const later = () => { waiting = waiting || requestAnimationFrame(draw); };
+    draw();
+    const observer = new ResizeObserver(later);
+    [title, heading, svg, document.querySelector('.garden-plot')].forEach((el) => observer.observe(el));
+    window.addEventListener('resize', later);
+    document.fonts.addEventListener('loadingdone', () => { last = ''; later(); });
   }
   palette() {
     return [['berry', '#C2266B'], ['coral', '#E8553D'], ['marigold', '#F2A71B'], ['rose', '#EC6A9C'], ['teal', '#0F9D8F'], ['peacock blue', '#1F6FB2'], ['violet', '#6D3FC0'], ['lavender', '#B8A1E3'], ['sky', '#7FC8E8'], ['blush', '#F6C1CF'], ['pearl', '#FBF7EA'], ['forest', '#2F5D3A']];
@@ -161,7 +356,7 @@ class Component extends DCLogic {
     const l = this.lens(poly), L = l[l.length - 1];
     for (let s = r; s < L;) {
       const p = this.at(poly, l, s), x = this.r1(p[0]), y = this.r1(p[1]);
-      if (keep(x, y) && this.fits(x, y, r, placed)) { put(x, y, r); s += r * 2 * 1.16; } else s += r * 0.3;
+      if (keep(x, y) && this.fits(x, y, r, placed)) { put(x, y, r, s); s += r * 2 * 1.16; } else s += r * 0.3;
     }
   }
   inside(x, y, poly) {
@@ -429,11 +624,7 @@ class Component extends DCLogic {
     const { width, height, left, top } = root.getBoundingClientRect();
     if (!width || !height) return;
     const phone = width <= 560;
-    // Match the original background SVG's xMidYMin slice transform.
-    const scale = Math.max(width / 1280, (phone ? window.innerHeight : height) / 1400);
-    const size = 144 * scale;
-    const offset = (width - 1280 * scale) / 2;
-    const labelWidth = Math.max(size, phone ? 68 : Math.min(128, width * 0.14));
+    const canScroll = phone || window.matchMedia('(max-height: 500px) and (pointer: coarse)').matches;
     const labelHeight = phone ? 28 : 36;
     const relativeBox = (el) => {
       const box = el.getBoundingClientRect();
@@ -448,51 +639,79 @@ class Component extends DCLogic {
     };
     const blocked = [phone ? stage : petals, relativeBox(root.querySelector('.topbar h1'))];
     const hint = relativeBox(root.querySelector('.hint'));
-    this.homePattern ??= this.backgroundFlowers().map((flower) => ({ ...flower, ...this.embossedFlower(72, 72, flower.angle) }));
-    const flowers = this.homePattern.map(({ id, x: originalX, y: originalY, petals, center }) => {
-      const x = originalX * scale + offset;
-      const y = originalY * scale - size / 2;
-      const labelX = Math.max(labelWidth / 2, Math.min(width - labelWidth / 2, x));
-      const box = { left: Math.min(x - size * 0.43, labelX - labelWidth / 2), right: Math.max(x + size * 0.43, labelX + labelWidth / 2), top: y, bottom: y + size + labelHeight };
-      const fitsWidth = box.left >= 0 && box.right <= width;
-      const onCanvas = fitsWidth && box.top >= 0 && (phone || box.bottom <= height);
-      const clearOfFlower = onCanvas && !blocked.some((area) => this.overlaps(box, area));
-      return { id, x, y, size, labelWidth, labelOffset: labelX - x, petals, center, box, fitsWidth, clearOfFlower, clearOfHint: !this.overlaps(box, hint) };
+    // The buttons are pinned, so anything lower down in their columns would end up underneath them.
+    const buttonColumns = [...root.querySelectorAll('.menu summary, .ctrl>button')].map((el) => {
+      const box = el.getBoundingClientRect();
+      // the menu opens sideways on wider screens, so its column includes room for the links
+      const linksWidth = width > 560 && el.matches('.menu summary') ? (width > 680 ? 310 : 280) : 0;
+      return { left: box.left - left - 6, right: box.right - left + 6 + linksWidth, top: box.top - 6, bottom: Infinity };
     });
-    // Use the marked flowers in the original pattern. Choose nearby ones when the viewport crops a spot.
-    const targets = [
-      ['1:1', petals.left, petals.top], ['1:4', petals.right, petals.top],
-      ['2:4', petals.right, (petals.top + petals.bottom) / 2],
-      ['3:1', petals.left, petals.bottom], ['3:4', petals.right, petals.bottom],
-    ];
-    const surrounding = new Set();
-    let reservedForLast = false;
-    const canSelect = (flower) => flower.clearOfFlower && flower.id !== '2:0'
-      && !surrounding.has(flower.id) && (flower.clearOfHint || !reservedForLast);
-    const select = (flower) => {
-      surrounding.add(flower.id);
-      if (!flower.clearOfHint) reservedForLast = true;
-    };
-    targets.forEach(([id]) => {
-      const marked = flowers.find((flower) => flower.id === id && (flower.clearOfFlower || (width > 820 && flower.fitsWidth && flower.box.top >= 0))
-        && (flower.clearOfHint || !reservedForLast));
-      if (marked) select(marked);
+    // Start with the pattern at its usual size, and shrink it only until there is room to light up one flower per craft.
+    const fullScale = Math.max(width / 1280, (canScroll ? window.innerHeight : height) / 1400);
+    let layout;
+    for (let shrink = 1; shrink >= 0.2; shrink *= 0.96) {
+      const scale = fullScale * shrink;
+      const size = 144 * scale;
+      const offset = (width - 1280 * scale) / 2;
+      const labelWidth = Math.max(size, phone ? 68 : Math.min(128, width * 0.14));
+      const extraCols = Math.ceil(Math.max(0, offset) / (270 * scale));
+      const rows = Math.max(6, Math.ceil(height / (250 * scale)) + 1);
+      const flowers = this.backgroundFlowers(extraCols, rows).map(({ id, x: originalX, y: originalY, angle }) => {
+        const x = originalX * scale + offset;
+        const y = originalY * scale - size / 2;
+        const labelX = Math.max(labelWidth / 2, Math.min(width - labelWidth / 2, x));
+        const box = { left: Math.min(x - size * 0.43, labelX - labelWidth / 2), right: Math.max(x + size * 0.43, labelX + labelWidth / 2), top: y, bottom: y + size + labelHeight };
+        const fitsWidth = box.left >= 0 && box.right <= width;
+        const onCanvas = fitsWidth && box.top >= 0 && (canScroll || box.bottom <= height - 4);
+        const clearOfFlower = onCanvas && !blocked.some((area) => this.overlaps(box, area));
+        return { id, x, y, size, labelWidth, labelOffset: labelX - x, angle, box, onCanvas, clearOfFlower, clearOfHint: !this.overlaps(box, hint), clearOfButtons: !buttonColumns.some((area) => this.overlaps(box, area)) };
+      });
+      // Use the marked flowers in the original pattern. Choose nearby ones when the viewport crops a spot.
+      const targets = [
+        ['1:1', petals.left, petals.top], ['1:4', petals.right, petals.top],
+        ['2:4', petals.right, (petals.top + petals.bottom) / 2],
+        ['3:1', petals.left, petals.bottom], ['3:4', petals.right, petals.bottom],
+      ];
+      const surrounding = new Set();
+      const chosen = [];
+      const clearOfChosen = (flower) => !chosen.some((other) => this.overlaps(flower.box, other.box));
+      let reservedForLast = false;
+      const canSelect = (flower) => flower.clearOfFlower && flower.clearOfButtons && flower.id !== '2:0'
+        && !surrounding.has(flower.id) && clearOfChosen(flower) && (flower.clearOfHint || !reservedForLast);
+      const select = (flower) => {
+        surrounding.add(flower.id);
+        chosen.push(flower);
+        if (!flower.clearOfHint) reservedForLast = true;
+      };
+      targets.forEach(([id]) => {
+        const marked = flowers.find((flower) => flower.id === id && flower.clearOfButtons && (flower.clearOfFlower || (shrink === 1 && width > 820 && flower.onCanvas && !this.overlaps({ ...flower.box, top: flower.y + flower.size }, stage)))
+          && clearOfChosen(flower) && (flower.clearOfHint || !reservedForLast));
+        if (marked) select(marked);
+      });
+      targets.forEach(([id, x, y]) => {
+        if (surrounding.has(id)) return;
+        const candidates = flowers.filter(canSelect);
+        const distance = (flower) => Math.hypot(flower.x - x, flower.y + flower.size / 2 - y);
+        const nearest = candidates.reduce((best, flower) => !best || distance(flower) < distance(best) ? flower : best, null);
+        if (nearest) select(nearest);
+      });
+      if (!layout || surrounding.size > layout.surrounding.size) layout = { flowers, surrounding };
+      if (surrounding.size === this.crafts.length) break;
+    }
+    const { surrounding } = layout;
+    // Each flower's outline is only worked out once, for the layout that is used.
+    this.flowerShapes ??= new Map();
+    const flowers = layout.flowers.map((flower) => {
+      if (!this.flowerShapes.has(flower.id)) this.flowerShapes.set(flower.id, this.embossedFlower(72, 72, flower.angle));
+      return { ...flower, ...this.flowerShapes.get(flower.id), nearFlower: surrounding.has(flower.id) };
     });
-    targets.forEach(([id, x, y]) => {
-      if (surrounding.has(id)) return;
-      const candidates = flowers.filter(canSelect);
-      const distance = (flower) => Math.hypot(flower.x - x, flower.y + flower.size / 2 - y);
-      const nearest = candidates.reduce((best, flower) => !best || distance(flower) < distance(best) ? flower : best, null);
-      if (nearest) select(nearest);
-    });
-    flowers.forEach((flower) => { flower.nearFlower = surrounding.has(flower.id); });
     const reveals = {};
     for (const name of this.state.strung) {
       const choices = this.availableFlowers(flowers, reveals, this.state.strung.length === this.crafts.length);
       const flower = choices.find((item) => item.id === this.state.reveals[name]) || choices[0];
       if (flower) reveals[name] = flower.id;
     }
-    const homePatternHeight = phone || width > 820
+    const homePatternHeight = canScroll
       ? Math.ceil(Math.max(0, ...flowers.filter((flower) => flower.nearFlower).map((flower) => flower.box.bottom + 12)))
       : 0;
     this.setState({ homeFlowers: flowers, reveals, homePatternHeight });
@@ -522,8 +741,10 @@ class Component extends DCLogic {
       const observer = new ResizeObserver(() => this.positionHomeFlowers(root));
       observer.observe(root);
       observer.observe(root.querySelector('.stage'));
+      window.addEventListener('resize', () => this.positionHomeFlowers(root));
       return;
     }
+    this.followString();
     // a piece someone started on the homepage and chose to plant
     let carried = null;
     try { carried = JSON.parse(sessionStorage.getItem('salina-carry') || 'null'); sessionStorage.removeItem('salina-carry'); } catch (e) { carried = null; }
@@ -555,7 +776,7 @@ class Component extends DCLogic {
   }
   state = {
     plantedNote: '', saving: false,
-    strung: [], homeFlowers: [], reveals: {}, homePatternHeight: 0, stamps: [], ctrlOpen: false, embossOn: false, placingSwirl: false, shape: 'Freestyle', size: 5,
+    strung: [], homeFlowers: [], reveals: {}, homePatternHeight: 0, stamps: [], ctrlOpen: false, embossOn: false, placingSwirl: false, shape: 'Freestyle', size: 2.5,
     mode: 'flower', part: 'petal', planted: false,
     strands: [], beadColor: '#1F6FB2', beadSize: 6, stringMulti: false, stringNote: '', stemOn: false,
     signing: false, pending: { x: 50, y: 80 }, makerName: '', makerSite: '', signError: '',
@@ -570,28 +791,23 @@ class Component extends DCLogic {
   stampPath(st, prev) {
     const x = st[0], y = st[1], r = st[2];
     if (st[3] === 'Freestyle') {
-      const w = Math.max(2, Math.round(r * 0.6));
+      const w = r * 0.6;
       let line = this.circlePath(x, y, w);
       if (prev && prev[3] === 'Freestyle' && prev[4] === st[4]) {
         const dx = x - prev[0], dy = y - prev[1];
         const len = Math.hypot(dx, dy) || 1;
-        const nx = Math.round((-dy / len) * w), ny = Math.round((dx / len) * w);
+        // not rounded to whole pixels, so the thinnest lines stay even
+        const nx = (-dy / len) * w, ny = (dx / len) * w;
         line += 'M' + (prev[0] + nx) + ' ' + (prev[1] + ny) + 'L' + (x + nx) + ' ' + (y + ny) + 'L' + (x - nx) + ' ' + (y - ny) + 'L' + (prev[0] - nx) + ' ' + (prev[1] - ny) + 'Z';
       }
       return line;
     }
-    if (st[3] === 'Dots') return this.circlePath(x, y, r);
-    let d = this.circlePath(x, y, Math.round(r * 0.7));
-    for (let p = 0; p < 6; p++) {
-      const a = (p / 6) * Math.PI * 2;
-      d += this.circlePath(Math.round(x + r * 1.8 * Math.cos(a)), Math.round(y + r * 1.8 * Math.sin(a)), r);
-    }
-    return d;
+    return this.circlePath(x, y, r);
   }
   addStamp(x, y) {
     const { stamps, size, shape } = this.state;
     const last = stamps[stamps.length - 1];
-    const gap = shape === 'Freestyle' ? 6 : shape === 'Dots' ? size * 3 : size * 6;
+    const gap = shape === 'Freestyle' ? 6 : size * 3;
     if (last && last[4] === this.strokeId && Math.hypot(last[0] - x, last[1] - y) < gap) return;
     this.setState({ stamps: [...stamps, [x, y, size, shape, this.strokeId]].slice(-1200) });
   }
@@ -687,6 +903,7 @@ class Component extends DCLogic {
     return {
       patternD: this.onGarden ? (this.patternD ??= this.buildPattern()) : '',
       pressD: stamps.map((st, i) => this.stampPath(st, stamps[i - 1])).join(''),
+      gardenString: s.gardenString,
       page, sp, pv, pd,
       art, centerRadius, ringD, ringGl: this.gloss(ringD), beadShapeD, beadFacetD,
       flowerTop: this.flowerGeo.top,
@@ -710,6 +927,7 @@ class Component extends DCLogic {
       stringMode: mode === 'string',
       isSigning,
       onHome: !this.onGarden,
+      siteName: this.onGarden ? 'salina’s' : 'salina', // only the garden says salina's, so it reads on into community garden
       onGarden: this.onGarden,
       homeCurrent: this.onGarden ? 'false' : 'page',
       signSpace: isSigning ? "45vh" : "0px",
@@ -724,8 +942,8 @@ class Component extends DCLogic {
       onLabel: embossOn ? 'embossing is on' : 'embossing is off',
       onBg: embossOn ? '#2F5D3A' : 'transparent',
       onFg: embossOn ? '#F2E8CF' : '#2F5D3A',
-      addLabel: placingSwirl ? 'cancel swirl' : shape === 'Freestyle' ? 'draw a swirl for me' : shape === 'Dots' ? 'press a dot for me' : 'press a flower for me',
-      shapes: [['Freestyle', 'freestyle'], ['Flowers', 'flowers'], ['Dots', 'dots']].map(([id, label]) => ({
+      addLabel: placingSwirl ? 'cancel swirl' : shape === 'Freestyle' ? 'draw a swirl for me' : 'press a dot for me',
+      shapes: [['Freestyle', 'freestyle'], ['Dots', 'dots']].map(([id, label]) => ({
         label, selected: id === shape, ...seg(id === shape),
         pick: () => this.setState({ shape: id, placingSwirl: false })
       })),

@@ -11,7 +11,7 @@
     var text = node.nodeValue, css = getComputedStyle(el);
     var font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily;
     var key = text + '|' + font;
-    if (el.getAttribute('data-letters') === key) return;
+    if (el.getAttribute("data-letters") === key && el.style.backgroundImage) return; // also repaint if the page wiped the colors
     canvas.font = font;
     var total = canvas.measureText(text).width;
     if (!total) return;
@@ -35,7 +35,7 @@
     document.querySelectorAll(TARGETS).forEach(paint);
   }
   function later() { waiting = waiting || requestAnimationFrame(run); }
-  new MutationObserver(later).observe(document.body, { subtree: true, childList: true, characterData: true });
+  new MutationObserver(later).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["style"] });
   window.addEventListener('resize', later);
   if (document.fonts) { document.fonts.addEventListener('loadingdone', later); document.fonts.ready.then(later); }
   later();

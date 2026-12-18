@@ -136,7 +136,7 @@ main{padding-bottom:36px}
   [data-home="true"] main{gap:0!important}
   [data-home="true"] .topbar{margin-bottom:0!important}
   [data-home="true"] .bloom-wrap{
-    --name-line:calc(1.05 * clamp(44px,6vw,76px));
+    --name-line:calc(1.05 * clamp(55px,7.5vw,95px));
     --stage-width:max(240px,min(calc((100svh - var(--name-line) - 77px) / .9),calc((100vw - 240px) / .9),100%));
   }
 }
@@ -145,7 +145,7 @@ main{padding-bottom:36px}
    .844 of the name's line is where its letters stand, .3973 is the middle of the petals in the flower's box. */
 @media (min-width: 821px) and (min-height: 501px){
   [data-home="true"] main{
-    --name-line:calc(1.05 * clamp(44px,6vw,76px));
+    --name-line:calc(1.05 * clamp(55px,7.5vw,95px));
     --flower:min(calc((50svh - 40px) / .4807),calc((50svh - 24px - var(--name-line)) / .3766),calc((100vw - 240px) / .9),calc(100vw - 128px),1152px);
   }
   [data-home="true"] main{
@@ -233,3 +233,5 @@ body[data-page="garden"] .garden-plot + div li svg{width:29px;height:29px}
   body[data-page="garden"] .garden-plot + div li svg{width:22px;height:22px}
 }
 @media (min-width: 561px){body[data-page="garden"] .garden-plot + div p span[aria-hidden] span{font-size:109px!important}}
+/* a bigger name on the home page */
+[data-home="true"] .topbar h1{font-size:clamp(55px,7.5vw,95px)!important}

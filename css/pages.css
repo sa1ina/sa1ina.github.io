@@ -23,9 +23,8 @@ a:focus-visible, button:focus-visible { outline: 1.5px dashed #2F5D3A; outline-o
 }
 .name {
   grid-column: 2;
-  font-family: 'Fraunces', serif;
-  font-weight: 500;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-family: 'Magazine Letter', 'Chelsea Market', serif;
+  font-weight: 400;
   font-size: clamp(44px, 6vw, 76px);
   line-height: 1.05;
   color: #7D6B91;
@@ -59,10 +58,12 @@ main {
   border-radius: 18px;
 }
 @media (max-width: 800px) { main { margin: 16px 16px 48px; } }
-h1, h2, h3 { font-family: 'Young Serif', serif; font-weight: 400; color: #7D6B91; line-height: 1.1; text-align: center; }
-h1 { margin: 0 0 16px; font-size: clamp(32px, 4vw, 52px); }
-h2 { margin: 32px 0 8px; font-size: 28px; }
+h1, h2, h3 { font-family: 'Gaegu', cursive; font-weight: 400; color: #7D6B91; line-height: 1.1; text-align: center; }
+h1 { margin: 0 0 16px; font-family: 'Magazine Letter', 'Chelsea Market', serif; font-size: clamp(32px, 4vw, 52px); }
+h2 { margin: 32px 0 8px; font-size: 32px; }
+h3 { font-size: 28px; }
 p { margin: 0 0 16px; }
+main p { font-family: 'Caveat', cursive; }
 .soon { color: #2F5D3A; font-style: italic; }
 
 .button {
@@ -161,3 +162,6 @@ body[data-page] { padding-bottom: 150px; }
   .bottom-string { height: 200px; }
   body[data-page] { padding-bottom: 126px; }
 }
+/* the letters are drawn 12% smaller than the title's size, leaving more space around them. apostrophes are drawn smaller still. */
+@font-face{font-family:'Magazine Letter';src:url('../fonts/MagazineLetter.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;size-adjust:88%}
+@font-face{font-family:'Magazine Letter';src:url('../fonts/MagazineLetter.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;size-adjust:55%;unicode-range:U+0027,U+2018,U+2019}

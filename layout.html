@@ -54,7 +54,7 @@
 <div class="page-content" style="position: relative; max-width: 1280px; margin: 0 auto; padding: 28px clamp(20px, 5vw, 64px) 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
 <main style="display: flex; flex-direction: column; gap: 16px">
 <div class="topbar" style="margin-bottom: 16px">
-<h1 style="grid-column: 2; margin: 0; font-family: 'Fraunces', serif; font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 1; font-size: clamp(44px, 6vw, 76px); line-height: 1.05; color: #7D6B91"><a href="index.html" style="color: inherit; text-decoration: none">{{siteName}}</a></h1>
+<h1 style="grid-column: 2; margin: 0; font-family: 'Magazine Letter', 'Chelsea Market', serif; font-weight: 400; font-size: clamp(44px, 6vw, 76px); line-height: 1.05; color: #7D6B91"><a href="index.html" style="color: inherit; text-decoration: none">{{siteName}}</a></h1>
 <details class="menu"><summary>menu<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary>
 <nav aria-label="main" class="menu-list">
 <a href="index.html" aria-current="{{homeCurrent}}">home</a>
@@ -99,7 +99,7 @@
 </div>
 </div>
 <output class="sr" aria-live="polite">{{revealedCraft}}</output>
-<p class="hint" data-hidden="{{hintHidden}}"><svg aria-hidden="true" viewBox="0 0 100 100" style="flex: none; overflow: visible"><path class="gs" d="{{pickGl.sh}}"></path><path d="{{beadShapeD}}" fill="#F2A71B"></path><path class="ghole" d="{{pickGl.ho}}"></path><path class="gr1" d="{{pickGl.r1}}"></path><path class="gr2" d="{{pickGl.r2}}"></path><path class="gg" d="{{pickGl.gw}}"></path><path class="gh" d="{{pickGl.hi}}"></path></svg>click on a loose bead to string it</p>
+<p class="hint" data-hidden="{{hintHidden}}">finish beading the flower, click on a loose bead to string!</p>
 </sc-if>
 <sc-if value="{{onGarden}}" hint-placeholder-val="{{ false }}">
 <section id="garden" class="garden" aria-labelledby="garden-h" style="display: flex; flex-direction: column; gap: 12px; padding-top: 8px">
@@ -110,7 +110,7 @@
 <path class="gr1" d="{{gardenString.gl.r1}}"></path><path class="gr2" d="{{gardenString.gl.r2}}"></path><path class="gg" d="{{gardenString.gl.gw}}"></path><path class="gh" d="{{gardenString.gl.hi}}"></path>
 </svg>
 <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
-<h2 id="garden-h" style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; color: #698F3F">community garden</h2>
+<h2 id="garden-h" style="margin: 0; font-family: 'Gaegu', cursive; font-weight: 400; font-size: clamp(32px, 3.6vw, 45px); line-height: 1.1; color: #698F3F">community garden</h2>
 </div>
 <div class="garden-plot" onPointerDown="{{gDown}}" onPointerMove="{{gMove}}" onPointerUp="{{gUp}}" onPointerLeave="{{gUp}}" onPointerCancel="{{gUp}}" style="position: relative; align-self: center; width: 66.666%; min-width: min(100%, 320px); aspect-ratio: 6 / 5; box-sizing: border-box; border: 3px solid #2F5D3A; border-radius: 18px; background: #FBF7EA; overflow: hidden; cursor: {{gCursor}}; touch-action: {{gTouch}}">
 <svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 30px; pointer-events: none"><path d="M0 18c120-14 240 10 380 2s260-16 380-4 180 10 240 4V40H0z" fill="#4F6E2E"></path></svg>
@@ -185,13 +185,13 @@
 <span class="sr">{{gardenCount}}</span>
 <span aria-hidden="true" style="display: inline-flex; align-items: center; gap: 3px; padding: 4px 0">
 <sc-for list="{{countDigits}}" as="cd" hint-placeholder-count="1">
-<span style="position: relative; display: inline-block; padding: 4px; margin: 0 2px; transform: rotate({{cd.rot}})"><span style="position: absolute; inset: 0; transform: translate(1.5px, 1.5px); background: #B9AC86; clip-path: {{cd.clip}}"></span><span style="position: absolute; inset: 0; transform: translate(-1.5px, -1.5px); background: #FFFBEF; clip-path: {{cd.clip}}"></span><span style="position: absolute; inset: 0; background: #F2E8CF; clip-path: {{cd.clip}}"></span><span style="position: relative; display: block; padding: {{cd.pad}}; background: {{cd.bg}}; color: {{cd.fg}}; font-family: {{cd.font}}; font-weight: {{cd.weight}}; font-size: {{cd.size}}; line-height: 1; clip-path: {{cd.clip}}">{{cd.ch}}</span></span>
+<span style="display: inline-block; margin: 0 1px; font-family: 'Magazine Letter', serif; font-weight: 400; font-size: {{cd.size}}; line-height: 1.1; color: {{cd.bg}}; transform: rotate({{cd.rot}})">{{cd.ch}}</span>
 </sc-for>
 </span>
 <span aria-hidden="true">{{countWord}}</span>
 </p>
 <sc-if value="{{hasMakers}}" hint-placeholder-val="{{ true }}">
-<h3 style="margin: 0 0 8px; font-family: 'Young Serif', serif; font-weight: 400; font-size: 24px; line-height: 1.2; color: #7D6B91">made by</h3>
+<h3 style="margin: 0 0 8px; font-family: 'Gaegu', cursive; font-weight: 400; font-size: 28px; line-height: 1.2; color: #7D6B91">made by</h3>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; font-size: 18px; text-align: left">
 <sc-for list="{{makers}}" as="mk" hint-placeholder-count="3">
 <li style="display: flex; align-items: center; gap: 8px">
@@ -251,7 +251,7 @@ create something!
 </sc-if>
 
 <sc-if value="{{stringMode}}" hint-placeholder-val="{{ false }}">
-<div onPointerDown="{{padDown}}" onPointerMove="{{padMove}}" onPointerUp="{{padUp}}" onPointerLeave="{{padUp}}" onPointerCancel="{{padUp}}" role="img" aria-label="{{sp.label}}" style="position: relative; width: 100%; aspect-ratio: 292 / {{sp.padH}}; background: #F2E8CF; border: 2px dashed #B9AC86; border-radius: 10px; box-sizing: border-box; overflow: hidden; touch-action: none; cursor: crosshair">
+<div onPointerDown="{{padDown}}" onPointerMove="{{padMove}}" onPointerUp="{{padUp}}" onPointerLeave="{{padUp}}" onPointerCancel="{{padUp}}" role="img" aria-label="{{sp.label}}" style="position: relative; width: 100%; aspect-ratio: 292 / {{sp.padH}}; flex: none; background: #F2E8CF; border: 2px dashed #B9AC86; border-radius: 10px; box-sizing: border-box; overflow: hidden; touch-action: none; cursor: crosshair">
 <svg aria-hidden="true" viewBox="0 0 292 {{sp.padH}}" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
 <path class="gs" d="{{sp.gl.sh}}"></path><path d="{{sp.stemD}}" fill="#698F3F"></path>
 <path d="{{sp.thread}}" fill="none" stroke="#2F5D3A" stroke-width="1.5"></path>

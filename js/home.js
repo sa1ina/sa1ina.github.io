@@ -284,8 +284,8 @@ class Component extends DCLogic {
     let besideWords = plain;
     const hint = this.onHome && !phone && document.querySelector('.hint'), ink = hint && this.wordInk(hint, box);
     if (ink) {
-      const i = hint.querySelector('svg').getBoundingClientRect(), x0 = (i.left + i.right) / 2 - box.left, y0 = (i.top + i.bottom) / 2 - box.top;
-      const words = [ink, { dist: (x, y) => Math.max(0, Math.hypot(x - x0, y - y0) - i.width * 0.44) }], hidden = underButtons.slice();
+      const icon = hint.querySelector("svg"), i = icon ? icon.getBoundingClientRect() : null, x0 = i ? (i.left + i.right) / 2 - box.left : 0, y0 = i ? (i.top + i.bottom) / 2 - box.top : 0;
+      const words = i ? [ink, { dist: (x, y) => Math.max(0, Math.hypot(x - x0, y - y0) - i.width * 0.44) }] : [ink], hidden = underButtons.slice();
       let first = -1, end = -1;
       line.forEach(([x, y], n) => {
         if (words.every((word) => word.dist(x, y, air + 2) >= air)) return;
@@ -301,7 +301,7 @@ class Component extends DCLogic {
   async followBottom() {
     const svg = document.querySelector('.bottom-string');
     if (!svg) return;
-    try { await document.fonts.load("400 26px 'Lora'"); await document.fonts.load("700 16px 'Lora'"); } catch (e) { /* the backup fonts work too */ }
+    try { await document.fonts.load("400 26px 'Chelsea Market'"); await document.fonts.load("700 16px 'Lora'"); } catch (e) { /* the backup fonts work too */ }
     let last = '', waiting = 0;
     const draw = () => {
       waiting = 0;
@@ -326,7 +326,7 @@ class Component extends DCLogic {
     const svg = document.querySelector('.garden-string'), title = document.querySelector('.topbar h1, .top .name'), heading = document.getElementById('garden-h');
     const card = document.querySelector(this.staticPage ? 'body > main' : '.garden-plot');
     if (!svg || !title) return;
-    try { await Promise.all([document.fonts.load("500 76px 'Fraunces'"), document.fonts.load("400 40px 'Young Serif'")]); } catch (e) { /* the backup fonts work too */ }
+    try { await Promise.all([document.fonts.load("400 76px 'Magazine Letter'"), document.fonts.load("400 40px 'Gaegu'")]); } catch (e) { /* the backup fonts work too */ }
     let last = '', waiting = 0;
     const draw = () => {
       waiting = 0;
@@ -967,7 +967,7 @@ class Component extends DCLogic {
     this.setState({ stamps: [...stamps, ...swirl].slice(-1200), placingSwirl: false });
   }
   addPadBead(e) {
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = (e.currentTarget.querySelector("svg") || e.currentTarget).getBoundingClientRect(); // the drawing area inside the dashed border
     const x = Math.round(((e.clientX - rect.left) / rect.width) * 292);
     const y = Math.round(((e.clientY - rect.top) / rect.height) * (this.padH || 200));
     if (x < 2 || y < 2 || x > 290 || y > 198) return;
@@ -1212,10 +1212,10 @@ class Component extends DCLogic {
       countWord: garden.length === 1 ? 'flower' : 'flowers',
       countDigits: String(garden.length).split('').map((ch, i) => {
         const looks = [
-          { bg: '#B8A1E3', fg: '#2F5D3A', font: "'Abril Fatface', serif", weight: 400, size: '32px', rot: '-4deg', pad: '7px 13px 9px', clip: 'polygon(4% 0, 97% 5%, 100% 93%, 0 100%)' },
-          { bg: '#7FC8E8', fg: '#6D3FC0', font: "'Lora', serif", weight: 700, size: '27px', rot: '3deg', pad: '8px 14px', clip: 'polygon(0 7%, 100% 0, 95% 100%, 5% 93%)' },
-          { bg: '#F2A71B', fg: '#2F5D3A', font: "'Young Serif', serif", weight: 400, size: '30px', rot: '-2deg', pad: '7px 13px 8px', clip: 'polygon(6% 3%, 100% 0, 97% 96%, 0 100%)' },
-          { bg: '#F6C1CF', fg: '#C2266B', font: "'Abril Fatface', serif", weight: 400, size: '28px', rot: '5deg', pad: '8px 13px', clip: 'polygon(0 0, 94% 6%, 100% 100%, 3% 92%)' }
+          { bg: '#6D3FC0', fg: '#2F5D3A', font: "'Abril Fatface', serif", weight: 400, size: '64px', rot: '-4deg', pad: '7px 13px 9px', clip: 'polygon(4% 0, 97% 5%, 100% 93%, 0 100%)' },
+          { bg: '#2A7FB5', fg: '#6D3FC0', font: "'Lora', serif", weight: 700, size: '64px', rot: '3deg', pad: '8px 14px', clip: 'polygon(0 7%, 100% 0, 95% 100%, 5% 93%)' },
+          { bg: '#E39A12', fg: '#2F5D3A', font: "'Young Serif', serif", weight: 400, size: '64px', rot: '-2deg', pad: '7px 13px 8px', clip: 'polygon(6% 3%, 100% 0, 97% 96%, 0 100%)' },
+          { bg: '#C2275F', fg: '#C2266B', font: "'Abril Fatface', serif", weight: 400, size: '64px', rot: '5deg', pad: '8px 13px', clip: 'polygon(0 0, 94% 6%, 100% 100%, 3% 92%)' }
         ];
         return { ch, ...looks[(i + Number(ch)) % looks.length] };
       }),

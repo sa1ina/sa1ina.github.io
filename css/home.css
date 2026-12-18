@@ -49,9 +49,9 @@ h1,h2,h3{text-align:center}
 @keyframes menuopen{from{opacity:0;clip-path:inset(-4px 100% -4px -4px)}to{opacity:1;clip-path:inset(-4px -4px -4px -4px)}}
 @keyframes menuclose{from{opacity:1;clip-path:inset(-4px -4px -4px -4px)}to{opacity:0;clip-path:inset(-4px 100% -4px -4px)}}
 @media (prefers-reduced-motion: reduce){.menu summary svg{transition:none}.menu-list,.menu.closing .menu-list{animation:none}}
-.hint{margin:0;display:flex;align-self:center;max-width:100%;align-items:center;justify-content:center;gap:12px;font-size:clamp(20px,2.4vw,26px);text-align:center}
+.hint{margin:0;display:flex;align-self:center;max-width:100%;align-items:center;justify-content:center;gap:12px;font-family:"Chelsea Market","Lora",serif;font-size:clamp(20px,2.1vw,25px);text-align:center}
 .hint svg{width:34px;height:34px}
-@media (max-width: 560px){.hint{gap:6px;font-size:min(20px,5.1vw);white-space:nowrap}.hint svg{width:26px;height:26px}}
+@media (max-width: 560px){.hint{gap:6px;font-size:min(16px,4.2vw);white-space:normal;text-wrap:balance}.hint svg{width:26px;height:26px}}
 .ctrl{right:20px;bottom:20px;z-index:30!important} /* above the name, so the top of the create panel can be clicked */
 .ctrl>button{gap:8px;min-height:44px;padding:0 14px;font:inherit}
 [data-root]{--leaf-cursor:url("../images/leaf-cursor.svg") 3 3, auto;min-height:max(100svh,var(--home-pattern-height,0px))!important;cursor:var(--leaf-cursor)}
@@ -153,7 +153,7 @@ main{padding-bottom:36px}
     --box-top:calc((28px + .844 * var(--name-line) + var(--words-top)) / 2 - .3973 * var(--flower));
   }
   [data-home="true"] .bloom-wrap{--stage-width:var(--flower);margin-top:calc(var(--box-top) - 28px - var(--name-line))}
-  [data-home="true"] .hint{margin-top:calc(var(--words-top) - var(--box-top) - .9 * var(--flower));line-height:34px}
+  [data-home="true"] .hint{margin-top:calc(var(--words-top) - var(--box-top) - .9 * var(--flower) - 24px);line-height:34px}
   [data-home="true"] .topbar{pointer-events:none} /* the flower's box reaches up beside the name */
 }
 @media (max-height: 500px) and (pointer: coarse){
@@ -189,8 +189,8 @@ body[data-page="garden"] .garden{padding-top:12px!important}
    223px is the titles above it, the count below it, and the little space over the buttons.
    while someone is placing a piece it goes back to its usual shape, so all of it shows above the signing panel. */
 @media (max-width: 560px){
-  body[data-page="garden"]:not(:has([data-signing="true"])) .garden-plot{aspect-ratio:auto!important;flex-shrink:0;height:max((100vw - 40px) * .5556, min(100vw - 40px, 320px) * .8333, 100svh - var(--bar) - 223px)}
-  body[data-page="garden"] .garden-plot + div h3{margin-top:14px!important} /* so "made by" starts down in the row of buttons, where it's tucked away until you scroll */
+  body[data-page="garden"]:not(:has([data-signing="true"])) .garden-plot{aspect-ratio:auto!important;flex-shrink:0;height:max((100vw - 40px) * .5556, min(100vw - 40px, 320px) * .8333, 100svh - var(--bar) - 235px)}
+  body[data-page="garden"] .garden-plot + div h3{margin-top:-16px!important} /* so "made by" starts down in the row of buttons, where it's tucked away until you scroll */
 }
 /* mid-size screens only (tablets and narrow windows): smaller titles and a bigger garden, as tall as fits above the bottom buttons.
    there's always room left at each side for the string's hanging loop. phones and bigger screens keep their own sizes. */
@@ -216,3 +216,20 @@ body[data-page="garden"] .page-content{padding-bottom:198px!important}
   .bottom-string{height:200px}
   body[data-page="garden"] .page-content{padding-bottom:174px!important}
 }
+/* titles: the big titles use the magazine-letter font, the smaller ones use gaegu */
+/* the letters are drawn 12% smaller than the title's size, leaving more space around them. apostrophes are drawn smaller still. */
+@font-face{font-family:'Magazine Letter';src:url('../fonts/MagazineLetter.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;size-adjust:88%}
+@font-face{font-family:'Magazine Letter';src:url('../fonts/MagazineLetter.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;size-adjust:55%;unicode-range:U+0027,U+2018,U+2019}
+@media (min-width: 560.02px) and (max-width: 820px){body[data-page="garden"] #garden-h{font-size:26px!important}}
+/* the words under the garden (the count, made by, the names): much bigger on computers, a little bigger on phones */
+body[data-page="garden"] .garden-plot + div p{font-size:43px!important}
+body[data-page="garden"] .garden-plot + div h3{font-size:55px!important;margin-top:-27px!important}
+body[data-page="garden"] .garden-plot + div ul{font-size:27px!important}
+body[data-page="garden"] .garden-plot + div li svg{width:29px;height:29px}
+@media (max-width: 560px){
+  body[data-page="garden"] .garden-plot + div p{font-size:25px!important}
+  body[data-page="garden"] .garden-plot + div h3{font-size:32px!important}
+  body[data-page="garden"] .garden-plot + div ul{font-size:21px!important}
+  body[data-page="garden"] .garden-plot + div li svg{width:22px;height:22px}
+}
+@media (min-width: 561px){body[data-page="garden"] .garden-plot + div p span[aria-hidden] span{font-size:109px!important}}

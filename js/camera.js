@@ -51,26 +51,47 @@
     drawScreen();
   }
   if (menuButton) menuButton.addEventListener('click', function (e) { e.stopPropagation(); showMenu(!menu); });
+  // HOME goes back to the screen the camera starts on
+  function goHome() {
+    at = -1;
+    wanted = null;
+    shot.hidden = true;
+    screen.classList.remove('on');
+    showMenu(false);
+  }
+  var homeButton = document.querySelector('.cam-home');
+  if (homeButton) homeButton.addEventListener('click', function (e) { e.stopPropagation(); goHome(); });
   drawScreen();
   phone.addEventListener('change', drawScreen);
 
+  var wanted = null, pictures = {}; // one <img> per file, so a photo is already loaded when its turn comes
+  function picture(src) {
+    if (!pictures[src]) { pictures[src] = new Image(); pictures[src].src = src; }
+    return pictures[src];
+  }
   function render() {
     var p = photos[at];
-    shot.hidden = !p;
-    if (!p) return;
+    if (!p) { wanted = null; shot.hidden = true; return; }
     var c = phone.matches ? p.phone : p.pc;
-    var src = (!phone.matches && p.pcSrc) || p.src; // some photos have their own computer version
-    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-    img.alt = p.alt;
-    img.style.objectFit = c.whole ? 'contain' : 'cover';
-    // "turn" rotates the photo clockwise. x and y still mean left-right and up-down as seen on the screen.
-    var turn = c.turn || 0, side = turn % 180 !== 0;
-    var x = turn === 90 ? c.y : turn === 180 ? 100 - c.x : turn === 270 ? 100 - c.y : c.x;
-    var y = turn === 90 ? 100 - c.x : turn === 180 ? 100 - c.y : turn === 270 ? c.x : c.y;
-    img.classList.toggle('side', side);
-    img.style.objectPosition = x + '% ' + y + '%';
-    img.style.transform = (side ? 'translate(-50%,-50%) ' : '') + 'rotate(' + turn + 'deg) translate(' + (x - 50) + '%,' + (y - 50) + '%) scale(' + c.zoom + ') translate(' + (50 - x) + '%,' + (50 - y) + '%)';
+    var next = wanted = picture((!phone.matches && p.pcSrc) || p.src); // some photos have their own computer version
     screen.classList.add('on');
+    // the new picture and its crop go in together, once it can be drawn. until then the last photo stays as it was.
+    function swap() {
+      if (wanted !== next) return; // another button was pressed meanwhile
+      img = next;
+      img.alt = p.alt;
+      img.style.objectFit = c.whole ? 'contain' : 'cover';
+      // "turn" rotates the photo clockwise. x and y still mean left-right and up-down as seen on the screen.
+      var turn = c.turn || 0, side = turn % 180 !== 0;
+      var x = turn === 90 ? c.y : turn === 180 ? 100 - c.x : turn === 270 ? 100 - c.y : c.x;
+      var y = turn === 90 ? 100 - c.x : turn === 180 ? 100 - c.y : turn === 270 ? c.x : c.y;
+      img.classList.toggle('side', side);
+      img.style.objectPosition = x + '% ' + y + '%';
+      img.style.transform = (side ? 'translate(-50%,-50%) ' : '') + 'rotate(' + turn + 'deg) translate(' + (x - 50) + '%,' + (y - 50) + '%) scale(' + c.zoom + ') translate(' + (50 - x) + '%,' + (50 - y) + '%)';
+      shot.replaceChildren(img);
+      shot.hidden = false;
+    }
+    next.decode().then(swap, swap);
   }
   function show(i) {
     if (!photos.length) return;
@@ -104,5 +125,5 @@
   });
   phone.addEventListener('change', render);
   window.salinaCamera = { show: show, render: render, drawScreen: drawScreen, showMenu: showMenu };
-  window.addEventListener('load', function () { photos.forEach(function (p) { new Image().src = (!phone.matches && p.pcSrc) || p.src; }); });
+  window.addEventListener('load', function () { photos.forEach(function (p) { picture((!phone.matches && p.pcSrc) || p.src); }); });
 })();

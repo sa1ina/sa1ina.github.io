@@ -98,6 +98,7 @@ body { padding-bottom: 76px; }
 
 /* art.html: all the art on one page, one section per craft */
 .art-page main { max-width: 1080px; }
+.art-page main:empty { display: none; } /* nothing on the page yet, so no empty box */
 .art-page section { scroll-margin-top: 16px; }
 .art-page section > p { text-align: center; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
@@ -211,6 +212,7 @@ body:has(.camera-page){height:100svh;min-height:0;padding-bottom:0}
 body:has(.camera-page) main.camera-page{margin-bottom:0}
 /* the MENU button on the camera: it shows a second drawing on the screen */
 .cam-menu{left:81.1%;top:55.9%;width:5.4%}
+.cam-home{left:94%;top:55.8%;width:4.2%}
 .camera-screen.menu{background:#fff}
 .camera-screen.menu .camera-hint{display:flex}
 .camera-screen.menu .shot{display:none}

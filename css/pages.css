@@ -169,7 +169,7 @@ body[data-page] { padding-bottom: 150px; }
 main.camera-page{max-width:none;margin:24px auto 110px;padding:0 16px;background:none;border:0;border-radius:0}
 .camera{position:relative;width:min(100%,760px,max(320px,calc((100svh - 260px) * 1.538)));margin:0 auto}
 .camera>img{display:block;width:100%;height:auto}
-.camera-screen{position:absolute;left:7.21%;top:31.38%;width:47.76%;height:54.81%;overflow:hidden}
+.camera-screen{position:absolute;left:8.98%;top:22.96%;width:56.73%;height:65.55%;overflow:hidden}
 /* on phones the camera stands upright, screen at the top. --long is its long side, now running down the page */
 @media (max-width: 560px){
   .camera{--long:min(calc(100svh - 240px),calc((100vw - 48px) * 1.538));--short:calc(var(--long) / 1.538);width:var(--long);max-width:none;transform:rotate(90deg);margin:calc((var(--long) - var(--short)) / 2) 0 calc((var(--long) - var(--short)) / 2) calc(50% - var(--long) / 2)}
@@ -183,23 +183,36 @@ main.camera-page{max-width:none;margin:24px auto 110px;padding:0 16px;background
 .camera-screen.on{background:#111}
 .camera-screen .shot{position:absolute;inset:0;overflow:hidden}
 .camera-screen .shot[hidden]{display:none}
+.camera-screen .shot{container-type:size}
 .camera-screen .shot img{display:block;width:100%;height:100%;object-fit:cover}
+.camera-screen .shot img.side{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;max-width:none}
 .cam-button{position:absolute;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;transform:translate(-50%,-50%);-webkit-tap-highlight-color:transparent}
 .cam-button:hover{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 .cam-button:active{background:rgba(47,93,58,.25)}
-.cam-ok{left:79.2%;top:60.9%;width:10.2%}
-.cam-right{left:90.4%;top:60.7%;width:9%}
-.cam-left{left:67.7%;top:60.7%;width:9%}
+.cam-ok{left:87.35%;top:72.65%;width:5.8%}
+.cam-right{left:92.6%;top:72.65%;width:4.8%}
+.cam-left{left:82.2%;top:72.65%;width:4.8%}
 /* on phones the camera stands on its side, so the photo in the screen is turned back to show the right way up */
-@media (max-width: 560px){.camera-screen .shot{inset:auto;left:50%;top:50%;width:74.6%;height:134%;transform:translate(-50%,-50%) rotate(-90deg)}}
+@media (max-width: 560px){.camera-screen .shot{inset:auto;left:50%;top:50%;width:75.3%;height:132.8%;transform:translate(-50%,-50%) rotate(-90deg)}}
 /* before any photo shows: a note on the camera screen with an arrow to the buttons (to the right on computers, below on phones) */
 .camera-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;container-type:inline-size;pointer-events:none}
 .camera-screen.on .camera-hint{display:none}
 .camera-hint p{margin:0;max-width:76%;padding:0;box-sizing:border-box;color:#2F5D3A;font-family:'Gaegu',cursive;font-weight:700;font-size:9cqw;line-height:1.15;text-align:center}
 @media (max-width: 560px){
-  .camera-hint{inset:auto;left:50%;top:50%;width:74.6%;height:134%;transform:translate(-50%,-50%) rotate(-90deg)}
+  .camera-hint{inset:auto;left:50%;top:50%;width:75.3%;height:132.8%;transform:translate(-50%,-50%) rotate(-90deg)}
   .camera-hint p{font-size:13cqw;max-width:86%}
 }
 /* the hand drawing on the camera screen before a photo shows (js/drawing.js) */
 .camera-drawing{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .camera-hint p[hidden]{display:none}
+/* the me! page is exactly one screen tall and doesn't scroll. the bottom beads run behind the camera when there isn't room. */
+html:has(.camera-page){overflow:hidden}
+body:has(.camera-page){height:100svh;min-height:0;padding-bottom:0}
+body:has(.camera-page) main.camera-page{margin-bottom:0}
+/* the MENU button on the camera: it shows a second drawing on the screen */
+.cam-menu{left:81.1%;top:55.9%;width:5.4%}
+.camera-screen.menu{background:#fff}
+.camera-screen.menu .camera-hint{display:flex}
+.camera-screen.menu .shot{display:none}
+.camera-drawing a rect{fill:transparent;pointer-events:all;cursor:pointer}
+.camera-drawing a:focus-visible rect{stroke:#2F5D3A;stroke-width:1.5;stroke-dasharray:4 3}

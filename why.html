@@ -26,17 +26,18 @@
 </header>
 <main class="camera-page" aria-label="me!">
 <div class="camera">
-<img src="images/camera.png" width="735" height="478" alt="a silver canon digital camera, seen from the back">
+<img src="images/camera.png" width="735" height="479" alt="a pink sony digital camera, seen from the back">
 <!-- the camera screen. the photos are listed in js/photos.js -->
 <div class="camera-screen">
 <div class="camera-hint">
 <p>play with the camera</p>
-<svg class="camera-drawing" aria-hidden="true"></svg>
+<svg class="camera-drawing"></svg>
 </div>
 </div>
-<button type="button" class="cam-button cam-ok" data-go="next" aria-label="next photo"></button>
+<button type="button" class="cam-button cam-ok" data-go="category" aria-label="next photo category"></button>
 <button type="button" class="cam-button cam-right" data-go="next" aria-label="next photo"></button>
 <button type="button" class="cam-button cam-left" data-go="back" aria-label="previous photo"></button>
+<button type="button" class="cam-button cam-menu" aria-label="my links" aria-pressed="false"></button>
 </div>
 </main>
 <!-- the beaded string and create something! are drawn in here by js/home.js -->
@@ -47,6 +48,7 @@
 <script src="js/menu.js"></script>
 <script src="js/photos.js"></script>
 <script src="js/drawing.js"></script>
+<script src="js/links.js"></script>
 <script src="js/camera.js"></script>
 <script src="js/letters.js"></script>
 </body>

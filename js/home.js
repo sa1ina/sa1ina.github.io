@@ -263,8 +263,10 @@ class Component extends DCLogic {
     const [cx, screen] = phone ? [196.5, 675] : [640, 720];
     const nums = (phone ? this.drawnBottom.phone : this.drawnBottom.pc).split(' ').map(Number), line = [];
     let last = null;
+    // on the me! page the string sits a little lower, to clear the camera
+    const drop = document.querySelector('.camera-page') ? (phone ? 12 : 18) : 0;
     for (let i = 0; i < nums.length; i += 2) {
-      const p = [wide / 2 + (nums[i] - cx) * k, box.height - (screen - nums[i + 1]) * k];
+      const p = [wide / 2 + (nums[i] - cx) * k, box.height - (screen - nums[i + 1]) * k + drop];
       if (last) {
         const steps = Math.max(1, Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1])));
         for (let j = 0; j < steps; j++) line.push([last[0] + ((p[0] - last[0]) * j) / steps, last[1] + ((p[1] - last[1]) * j) / steps]);
